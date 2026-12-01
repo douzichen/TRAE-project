@@ -61,6 +61,7 @@
 - 新建或修改 Markdown 后，**必须先 `git add` 再运行 `link_check.sh`**：该检查以 git 索引为判据，新文件被引用但未暂存时会判死链（P-052）。同一步骤已在 11-27 与 12-01 各踩一次，属操作顺序知识，不写进流程就必然复发。
 - Windows 上 `git status` 显示脚本已修改、而 `git diff --numstat` 为空时，属行尾（CRLF）伪改动：执行 `git restore --source=HEAD <path>` 后重试 `git pull --ff-only`；**不得 commit、不得 reset**（P-054）。
 - 自测必须在**同时覆盖 Linux 与 Windows Git Bash** 的前提下通过：脚本不得依赖删除临时文件的成功与否（P-053）。
+- 门禁**不要与另一 Agent 的写操作并发**跑：多个 Agent 同机同时提交时，索引在遍历中被改动会造成瞬时误报（P-057）。出现不可复现的失败时，用同 commit 的隔离克隆复测，并在报告中同时给出"本机结果"与"隔离克隆结果"。
 
 ## 八、启用要求（P-056）
 
