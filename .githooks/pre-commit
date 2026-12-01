@@ -35,5 +35,8 @@ SKILL_META_ENFORCE=1 "$root/scripts/skills_index_check.sh" || exit 1
 # [ADR-034] 复盘落库缺口检测（覆盖锚＋ENFORCE 阻断；P-034 第 2 次复发后由 ADR-025 告警版升级）
 ENFORCE=1 "$root/scripts/retro_pending_check.sh" 7 >&2 || exit 1
 
+# [LINT] 可执行规则（docs/LINT-REGISTRY.md）：只跑 error 级，warn 级不阻断（R-001 观察期）
+"$root/scripts/lint_runner.sh" --error-only >&2 || exit 1
+
 # 非阻断度量，不计入门禁序号（ADR-021 决策①）：每次提交向 docs/METRICS.md 追加一行提交事件
 "$root/scripts/metrics_collect.sh" >&2

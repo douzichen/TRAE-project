@@ -6,6 +6,7 @@
 #   sh scripts/lint_runner.sh --rule R-002 只跑一条
 #   sh scripts/lint_runner.sh --strict     warn 也视为失败
 #   sh scripts/lint_runner.sh --self-test  跑全部规则的正反例自测
+#   sh scripts/lint_runner.sh --error-only 只跑 error 级（pre-commit 用；新增 error 规则自动纳入）
 set -u
 REG="scripts/lint/registry.conf"
 MODE="${1:---run}"
@@ -37,6 +38,7 @@ fi
 while IFS='|' read -r id sev script name fix test; do
   case "$id" in ''|\#*) continue ;; esac
   [ "$sev" = "off" ] && continue
+  [ "$MODE" = "--error-only" ] && [ "$sev" != "error" ] && continue
   [ -n "$ONLY" ] && [ "$ONLY" != "$id" ] && continue
   echo "--- $id [$sev] $name ---"
   if sh "scripts/lint/$script"; then
