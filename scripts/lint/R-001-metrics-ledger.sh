@@ -18,7 +18,7 @@ check() {
 
 case "${1:-}" in
   --self-test)
-    td=$(mktemp -d); trap 'rm -rf "$td"' EXIT; rc=0
+    td=$(mktemp -d); trap 'rm -rf "$td" >/dev/null 2>&1 || true' EXIT; rc=0
     printf '| 日期 | 变更摘要 | 门禁 | 指标 |\n| --- | --- | --- | --- |\n| 2026-12-01 | x | 11 | - |\n' > "$td/ok.md"
     check "$td/ok.md" 2026-12-01 >/dev/null && echo "[R-001][正例] 通过" || { echo "[R-001][正例] 失败"; rc=1; }
     if check "$td/ok.md" 2026-12-02 >/dev/null; then echo "[R-001][反例] 未报错（应为报错）"; rc=1; else echo "[R-001][反例] 正确报错"; fi

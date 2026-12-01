@@ -551,3 +551,23 @@
 - 证据：本次实测（link_check 对未跟踪 docs/LINT-REGISTRY.md 报 [LINK] 并 exit 1；git add 后通过）；F7 文案改动实测（未跟踪新文件提示"未暂存…先 git add"，`.local-rules` 路径提示"本地专属…改用反引号"）；`docs/LINT-REGISTRY.md` 操作顺序节
 - 关联：P-049、rules/09 lint 节、scripts/link_check.sh
 - 状态：已落实
+
+### P-053：lint 自测在 Windows 下用绝对路径删临时文件，被安全删除包装器拦截致"自测失败"
+- 日期：2026-12-01
+- 现象：WorkBuddy 在其本机跑 `lint_runner.sh --self-test`，R-002 正例失败、退出码 1；报错 `SAFE_DELETE_INVALID_PATH embedded drive prefix is not allowed`，临时 `.env` 残留。同一脚本在 Linux 沙箱全绿。
+- 根因：自测用 `mktemp -d` 得到 `C:\Users\...\Temp\tmp.xxx` 并在用例间用 `rm -f "$td/xxx.env"` 清理；Windows 侧注入了安全删除包装器，拒绝删除带盘符前缀的绝对路径。脚本把"删除成功"当成用例前置条件，属**把平台清理语义写进测试逻辑**的缺陷。
+- 影响：跨平台误报"规则坏了"；若被当作环境问题忽略，自测就等于没跑，error 级规则的零误报证据失效。
+- 防复发机制：① R-002 改进程替换读取 git status、取消临时文件，改用例独立子目录互不清理（不依赖 rm）；② R-001/R-003 的 trap 清理改为 `>/dev/null 2>&1 || true`，清理失败不影响判定；③ `lint_runner.sh` 优先用 bash 调用规则脚本（进程替换为 bash 特性）。
+- 证据：`scripts/lint/R-002-untracked-sensitive.sh` 第 14~33 行（进程替换）、第 36~48 行（4 个独立子目录、无逐例 rm）；`bash -n` 三脚本通过；`sh scripts/lint_runner.sh --self-test` 输出 4 用例全过＋`[LINT] 全部规则正反例通过`
+- 关联：scripts/lint_runner.sh、P-052、ADR-038、reports/lint-system-test-matrix.md
+- 状态：已落实
+
+### P-054：Windows 行尾差异使脚本显示"已修改"，阻断快进并被误判为实质改动
+- 日期：2026-12-01
+- 现象：WorkBuddy 本机 `git status` 显示 3 个脚本 M，`git diff --numstat` 却为空，`git pull --ff-only` 因"本地改动"被拒；需逐个备份并 `git restore --source=HEAD` 后才能快进。
+- 根因：Windows 侧 `core.autocrlf` 与仓库 LF 不一致，工作区出现 CRLF 伪改动；`git status` 只比工作区与索引，未做内容归一化，故显示 M 而 numstat 为空。
+- 影响：每次同步多出 3~5 分钟排障；若误用 `git checkout .`/`reset --hard` 会连带丢弃真实改动；若强行 commit 会把整文件行尾改写写进历史。
+- 防复发机制：① 判据固定为"status 显示 M 且 `git diff --numstat` 为空 ⇒ 行尾伪改动"，处理动作固定为 `git restore --source=HEAD <path>` 后重试快进，**不得 commit、不得 reset**；② 该判据与动作写进 docs/LINT-REGISTRY.md「操作顺序」节与标准同步提示词；③ 长期方案（未实施）：加 `.gitattributes` 统一 `*.sh text eol=lf`，需单独立项评估对既有克隆的重归一化影响。
+- 证据：WorkBuddy 12-01 报告实测（3 脚本 numstat 为空、restore 后 pull 成功、HEAD 与 ls-remote 均 08390a8）；docs/LINT-REGISTRY.md「操作顺序」节
+- 关联：rules/08、docs/LINT-REGISTRY.md、P-053
+- 状态：已落实（判据与动作）；`.gitattributes` 待评估

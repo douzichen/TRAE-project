@@ -48,7 +48,7 @@ run() {
 
 case "${1:-}" in
   --self-test)
-    td=$(mktemp -d); trap 'rm -rf "$td"' EXIT; rc=0
+    td=$(mktemp -d); trap 'rm -rf "$td" >/dev/null 2>&1 || true' EXIT; rc=0
     : > "$td/ADR-001-a.md"; : > "$td/ADR-003-c.md"
     : > "$td/ADR-0010-x.md"; : > "$td/ADR-001.md.bak"
     printf 'ADR-001-a.md\nADR-003-c.md\n' > "$td/INDEX.md"

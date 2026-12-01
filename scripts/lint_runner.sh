@@ -9,6 +9,8 @@
 #   sh scripts/lint_runner.sh --error-only 只跑 error 级（pre-commit 用；新增 error 规则自动纳入）
 set -u
 REG="scripts/lint/registry.conf"
+# 规则脚本含 bash 特性（NUL 解析用进程替换）；dash 无法静态解析，故优先用 bash 调用
+if command -v bash >/dev/null 2>&1; then LINT_SH=bash; else LINT_SH=sh; fi
 MODE="${1:---run}"
 ONLY="${2:-}"
 fail=0; nerr=0; nwarn=0
@@ -68,7 +70,7 @@ if [ "$MODE" = "--self-test" ]; then
     [ "$rc" -eq 2 ] && exit 2
     [ -n "$ONLY" ] && [ "$ONLY" != "$P_ID" ] && continue
     echo "--- $P_ID 自测 ---"
-    sh "scripts/lint/$P_SCRIPT" --self-test || fail=1
+    "$LINT_SH" "scripts/lint/$P_SCRIPT" --self-test || fail=1
   done < "$REG"
   [ $fail -eq 0 ] && echo "[LINT] 全部规则正反例通过" || echo "[LINT] 存在自测失败"
   exit $fail
@@ -82,7 +84,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   [ "$MODE" = "--error-only" ] && [ "$P_SEV" != "error" ] && continue
   [ -n "$ONLY" ] && [ "$ONLY" != "$P_ID" ] && continue
   echo "--- $P_ID [$P_SEV] $P_NAME ---"
-  if sh "scripts/lint/$P_SCRIPT"; then
+  if "$LINT_SH" "scripts/lint/$P_SCRIPT"; then
     :
   else
     if [ "$P_SEV" = "error" ]; then nerr=$((nerr+1)); else nwarn=$((nwarn+1)); fi
