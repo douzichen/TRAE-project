@@ -79,3 +79,5 @@
 | 2026-12-01 | chore(metrics): 入账 9a1c7d3（flush 实际回显为准） | 11 门禁 | - |
 | 2026-12-01 | docs(pitfall): P-057 多 Agent 并发时门禁不可复现（瞬 | 11 门禁 | - |
 | 2026-12-01 | chore(metrics): 入账 70808fd 后续（flush 实际回显 | 11 门禁 | - |
+| 2026-12-01 | feat(experiment): 实验台账（SIM 机制）E-001 起，R- | 11 门禁 | - |
+| 2026-12-01 | chore(metrics): 入账实验台账提交（flush 实际回显为准） | 11 门禁 | - |
