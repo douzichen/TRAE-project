@@ -69,3 +69,5 @@
 | 2026-12-01 | chore(metrics): 入账 9e8f4b9、a55c1a8（补 ADR | 11 门禁 | - |
 | 2026-12-01 | feat(lint): 建立可执行规则注册表与 3 条规则（rules/09 新 | 11 门禁 | - |
 | 2026-12-01 | chore(metrics): 入账 7bd19ed（flush 实际回显为准） | 11 门禁 | - |
+| 2026-12-01 | feat(lint): 把 error 级规则挂进 pre-commit（R-0 | 11 门禁 | - |
+| 2026-12-01 | chore(metrics): 入账 e9e832c（flush 实际回显为准） | 11 门禁 | - |
