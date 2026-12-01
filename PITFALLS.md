@@ -511,3 +511,33 @@
 - **证据**：`schedules/daily-retro.md:21`（第 9 步原文）、`:75`（实例 ID `I-KJ0OWCZ2WAVB`）；`docs/adr/ADR-036-nightly-full-review.md` 决策 8。
 - **关联**：ADR-036；P-011/P-019；schedules/daily-retro.md
 - **状态**：已落实（2026-11-26）
+
+### P-049：门禁以作者本机工作区为判据，干净克隆必死链
+- 日期：2026-11-29（发现），2026-12-01（记账＋修复）
+- 现象：ADR-037:32 用 markdown 链接指向 ../../.local-rules/L-INDEX.md；作者机 .local-rules 存在故 link_check 绿，任何干净克隆（TRAE 沙箱 11-29/11-30/12-01 三日实测）exit 1；该链接同时违反 ADR-035:27"本地路径仅反引号"。
+- 根因：link_check.sh 以工作区文件存在性判定死链，未区分"未被 git 跟踪"的本地专属路径；规则定了写法（035:27）但无脚本拦截。
+- 影响：门禁结果依赖环境基线，本机全绿异地全红；BACKLINKS 在干净副本不可复现；同一冲突挂 3 天未升级（夜间 SLA 缺失的实证）。
+- 防复发机制：① link_check.sh 升级——相对链接目标若存在但未被 git 跟踪，判失败并提示"本地专属路径禁止 markdown 链接，改用反引号"（本次同批落地）；② ADR-037:32 改反引号（本次同批落地，甲裁决）；③ 夜间报告落库 SLA 记入 CURRENT（同批）。
+- 证据：本批 link_check.sh diff＋负样例（临时 untracked 文件链接实测 FAIL）＋ADR-037:32 修后 grep 无 local-rules 链接；三日沙箱报告 reports/nightly-2026-11-2*.md、nightly-2026-12-01.md
+- 关联：ADR-035:27、ADR-037、scripts/link_check.sh、P-011
+- 状态：已落实
+
+### P-050：metrics 入账提交"主题写本批、内容记上批"，恒落后一批三连发
+- 日期：2026-11-26~27（发生），2026-12-01（记账）
+- 现象：6be7401 标"入账 ADR-034"实增 ADR-033 行；4b652d4 标"入账 ADR-035/036"实增 ADR-034 行；9e8f4b9 标"入账 ADR-037"实增 ADR-035/036 行；ADR-037 两笔（6560132、9e8f4b9）至 11-30 仍未入账。
+- 根因：--flush 在提交后立即执行，但 metrics.log 由 hook 在 commit 时写入，flush 捕获的是上一批；提交主题按"意图批"手写，与实际新增行零对账。
+- 影响：台账叙事失真（P-023/P-047 同族第四次显影）；ADR-037 行缺失 4 天无人发现。
+- 防复发机制：自本批起，metrics 提交主题必须由 flush 实际回显的 sha 清单生成（本批提交主题即含实际 sha 清单）；"metrics --dry-run 脚本"登记 CURRENT 待建，建后强制。
+- 证据：git show 三笔的 METRICS diff（主会话 2026-12-01 实测）；本批 metrics 提交主题
+- 关联：docs/METRICS.md、scripts/metrics_collect.sh、P-023、P-047
+- 状态：已落实（口径）；--dry-run 脚本待建
+
+### P-051：派发侧只报不落、主会话收口无 SLA，复盘断链 4 日静默
+- 日期：2026-11-27~12-01
+- 现象：四日定时复盘全部在无凭据沙箱执行完毕并输出"落库由主会话完成"，但主会话 4 日未收口；RETRO-LOG、reports/nightly-*、METRICS 三处同时缺口，无任何机制告警升级。
+- 根因：落库责任只存在于文本（schedules"落库由主会话完成"），无"缺口超 N 天自动升级"的机械动作；夜间规则"同一冲突连续两日未裁决升级 P 候选"本身也无人执行。
+- 影响：审计链断 4 天；死链等缺陷延迟 3 天才进修复队列。
+- 防复发机制：① CURRENT.md 登记"nightly 报告落库 SLA＝1 天，超时升 P 候选"（同批落地）；② P-049~051 本身即为升级产物（实证 SLA 已触发一次）。
+- 证据：docs/handoff/CURRENT.md 本批 diff；RETRO-LOG 5 行补录；四份 nightly 报告
+- 关联：schedules/daily-retro.md、rules/07、ADR-034、P-034、P-047
+- 状态：已落实

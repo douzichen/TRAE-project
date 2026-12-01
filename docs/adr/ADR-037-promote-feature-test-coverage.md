@@ -29,7 +29,7 @@
 2. **总纲同步**：[AGENTS.md](../../AGENTS.md) 路由行并入既有 DoD 行、分册索引并入 15/16 行、红线速查新增第 12 条；总纲回落至 98/100 行。
 3. **分册承接**：[rules/02](../../rules/02-intake-and-dod.md) DoD 条末追加"交付前还须按 16 逐功能点自查"，并新增"边界确认产出功能点清单"，不新增行。
 4. **交叉表扩列**：[CONFLICT-MATRIX](../CONFLICT-MATRIX.md) 扩为 00~16（21 行 × 21 列），16×02/16×06/16×15 记 ✓ 并补依据行。
-5. **本地副本停用**：三件套移入 `.local-rules/archive/`（只移不删），[.local-rules/L-INDEX.md](../../.local-rules/L-INDEX.md) 的 L-002 状态改为"已升级为 rules/16（停用；文件已移入 .local-rules/archive/）"；`rules/02` 的本地规则条改为"未停用才读"。
+5. **本地副本停用**：三件套移入 `.local-rules/archive/`（只移不删），`.local-rules/L-INDEX.md` 的 L-002 状态改为"已升级为 rules/16（停用；文件已移入 .local-rules/archive/）"；`rules/02` 的本地规则条改为"未停用才读"。
 6. **机制保留**：ADR-035 的 `.local-rules` 机制与 L 系列编号继续有效，供未来确实不能上传的客户数据类内容使用，不因本条升格而废止。
 7. **与其他分册的衔接**：功能点清单承接 [02](../../rules/02-intake-and-dod.md) 的边界确认产物；测试项是 [06](../../rules/06-quality.md) 影响面与对抗审查的输入，任务分级沿用 06；16 是 [15](../../rules/15-delivery-dod.md) D-1~D-7 的前置闸门，未过不进交付。
 8. **不存业务清单**：规则库只落规则正文，项目侧测试项随交付物（项目 tests/ 或交付矩阵表）存放，遵守"业务产物不入规则库"的既有边界。

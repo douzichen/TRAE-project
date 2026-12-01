@@ -250,7 +250,6 @@
 - docs/adr/ADR-026-nine-item-rulings-deadline-desensitization.md
 - docs/adr/ADR-027-legacy-project-onboarding.md
 - docs/adr/ADR-032-customer-data-landing.md
-- docs/handoff/CURRENT.md
 - rules/01-user-profile.md
 - rules/05-requirement-review.md
 - rules/08-alignment-and-versioning.md

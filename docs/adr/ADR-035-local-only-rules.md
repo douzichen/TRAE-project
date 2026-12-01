@@ -67,5 +67,5 @@
 
 - 前身与先例：[ADR-017 跨项目运行模型](ADR-017-cross-project-operating-model.md)、[ADR-030 版本标识与外部草案](ADR-030-version-identity-and-external-drafts.md)、[ADR-033 沉淀分发与镜像](ADR-033-precipitation-dispatch-and-mirror.md)、[ADR-034 复盘台账强制](ADR-034-retro-ledger-enforcement.md)
 - 衔接分册：[rules/03 技能同步](../../rules/03-skill-sync.md)、[rules/06 问题与决策质量](../../rules/06-quality.md)
-- 落点文件：[scripts/local_rules_install.sh](../../scripts/local_rules_install.sh)、[scripts/local_rules_check.sh](../../scripts/local_rules_check.sh)、[.git/info/exclude](../../.git/info/exclude)
+- 落点文件：[scripts/local_rules_install.sh](../../scripts/local_rules_install.sh)、[scripts/local_rules_check.sh](../../scripts/local_rules_check.sh)、`.git/info/exclude`
 - 不入库载体：`.local-rules/IRON-0002-per-feature-test-items.md`、`.local-rules/ENTRY-IRON-0002.md`、`.local-rules/L-INDEX.md`（仅本机可见）

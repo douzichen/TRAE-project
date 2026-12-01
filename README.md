@@ -23,7 +23,8 @@
 │   ├── 12-context-budget.md # 上下文预算与按需加载
 │   ├── 13-concurrency-and-lifecycle.md # 并发认领、裁决优先级与功能退役
 │   ├── 14-project-bootstrap.md # 需求收集、项目创建、内网与数据红线
-│   └── 15-delivery-dod.md # 交付反馈清单（D-1~D-7 细则与分级）
+│   ├── 15-delivery-dod.md # 交付反馈清单（D-1~D-7 细则与分级）
+│   ├── 16-feature-test-coverage.md # 逐功能点测试覆盖（3~5 项/双视角/五字段）
 ├── AGENTS-GLOBAL.md       # 跨项目长期记忆索引：权威来源、通用/特定层划分、新项目引导
 ├── README.md              # 本文件：目录结构与会话入口
 ├── CLAUDE.md / GEMINI.md  # 工具入口指针（由 scripts/tool_entrypoints.sh 生成）

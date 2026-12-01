@@ -24,7 +24,17 @@ for f in $files; do
       t=${t%%#*}
       [ -z "$t" ] && continue
       case "$t" in *BACKLINKS.md) continue ;; esac
-      [ -e "$dir/$t" ] || { echo "[LINK] 死链：$f -> $t"; fail=1; }
+      if [ -e "$dir/$t" ]; then
+        # P-049：目标在磁盘存在但未被 git 跟踪（.local-rules/ 等本地专属路径）——
+        # 干净克隆必然缺失，属死链变体；以 git ls-files 为判据，不依赖作者本机环境，无豁免。
+        if [ -z "$(cd "$dir" 2>/dev/null && git ls-files -- "$t" 2>/dev/null)" ]; then
+          echo "[LINK] 本地专属/未跟踪路径，禁止 markdown 链接（干净克隆必死链），改用反引号：$t"
+          fail=1
+        fi
+      else
+        echo "[LINK] 死链：$f -> $t"
+        fail=1
+      fi
       printf '%s\t%s\n' "$f" "${t##*/}" >> "$edges"
     done
   fi
