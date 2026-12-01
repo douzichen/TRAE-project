@@ -124,6 +124,7 @@
 - docs/adr/ADR-035-local-only-rules.md
 - docs/adr/ADR-036-nightly-full-review.md
 - docs/adr/ADR-037-promote-feature-test-coverage.md
+- docs/adr/ADR-038-lint-registry-governance.md
 - rules/04-roles-and-dispatch.md
 - rules/05-requirement-review.md
 - rules/10-lessons.md
@@ -181,6 +182,7 @@
 - docs/adr/ADR-026-nine-item-rulings-deadline-desensitization.md
 - docs/adr/ADR-030-version-identity-and-external-drafts.md
 - docs/adr/ADR-033-precipitation-dispatch-and-mirror.md
+- docs/adr/ADR-038-lint-registry-governance.md
 - rules/03-skill-sync.md
 - rules/04-roles-and-dispatch.md
 - rules/10-lessons.md
@@ -196,6 +198,7 @@
 - docs/adr/ADR-032-customer-data-landing.md
 - docs/adr/ADR-034-retro-ledger-enforcement.md
 - docs/adr/ADR-036-nightly-full-review.md
+- docs/adr/ADR-038-lint-registry-governance.md
 - rules/03-skill-sync.md
 - rules/04-roles-and-dispatch.md
 - rules/06-quality.md
@@ -281,6 +284,7 @@
 - AGENTS.md
 - docs/CONFLICT-MATRIX.md
 - docs/adr/ADR-037-promote-feature-test-coverage.md
+- docs/adr/ADR-038-lint-registry-governance.md
 - rules/02-intake-and-dod.md
 - rules/15-delivery-dod.md
 

@@ -28,7 +28,12 @@ for f in $files; do
         # P-049：目标在磁盘存在但未被 git 跟踪（.local-rules/ 等本地专属路径）——
         # 干净克隆必然缺失，属死链变体；以 git ls-files 为判据，不依赖作者本机环境，无豁免。
         if [ -z "$(cd "$dir" 2>/dev/null && git ls-files -- "$t" 2>/dev/null)" ]; then
-          echo "[LINK] 本地专属/未跟踪路径，禁止 markdown 链接（干净克隆必死链），改用反引号：$t"
+          case "$t" in
+            *.local-rules/*|*.local-rules|.local-rules/*|.local-rules)
+              echo "[LINK] 本地专属路径禁止 markdown 链接（干净克隆必死链），改用反引号：$t" ;;
+            *)
+              echo "[LINK] 未暂存：如为本次新增文件，先 git add 再校验；若确属不入库路径，改用反引号：$t" ;;
+          esac
           fail=1
         fi
       else

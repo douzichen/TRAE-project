@@ -26,5 +26,5 @@ case "${1:-}" in
   --file) FILE="${2:-$FILE}" ;;
 esac
 
-HEAD_DATE=$(git log -1 --date=format:%Y-%m-%d --format=%ad 2>/dev/null || date +%Y-%m-%d)
+HEAD_DATE=$(TZ=Asia/Shanghai git log -1 --date=format-local:%Y-%m-%d --format=%ad 2>/dev/null || TZ=Asia/Shanghai date +%Y-%m-%d)
 check "$FILE" "$HEAD_DATE"

@@ -15,40 +15,85 @@ fail=0; nerr=0; nwarn=0
 
 [ -f "$REG" ] || { echo "[LINT] 缺注册表 $REG"; exit 2; }
 
+trim() { printf '%s' "$1" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; }
+
+# 解析一行到 P_ID/P_SEV/P_SCRIPT/P_NAME/P_FIX/P_TEST
+# 返回：0=有效；3=空行/注释；2=格式错误（调用方须 exit 2）
+parse_line() {
+  line=$(trim "$1")
+  case "$line" in ''|'#'*) return 3 ;; esac
+  nf=$(printf '%s\n' "$line" | awk -F'|' '{print NF}')
+  if [ "$nf" -ne 6 ]; then
+    echo "[LINT] 注册表格式错误：$line" >&2
+    return 2
+  fi
+  IFS='|' read -r a b c d e f <<EOF
+$line
+EOF
+  P_ID=$(trim "$a"); P_SEV=$(trim "$b"); P_SCRIPT=$(trim "$c")
+  P_NAME=$(trim "$d"); P_FIX=$(trim "$e"); P_TEST=$(trim "$f")
+  [ -n "$P_ID" ] && return 0
+  echo "[LINT] 注册表格式错误：$line" >&2
+  return 2
+}
+
+# 未知规则 ID 不得假绿：--rule/--self-test 指定的 ID 必须在注册表中存在
+if [ -n "$ONLY" ]; then
+  found=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    parse_line "$line"; rc=$?
+    [ "$rc" -eq 3 ] && continue
+    [ "$rc" -eq 2 ] && exit 2
+    [ "$P_ID" = "$ONLY" ] && found=1
+  done < "$REG"
+  if [ "$found" -eq 0 ]; then echo "[LINT] 未注册的规则 ID：$ONLY" >&2; exit 2; fi
+fi
+
 if [ "$MODE" = "--list" ]; then
   printf '%-6s %-6s %-34s %s\n' ID 严重级 规则名 可自动修
-  while IFS='|' read -r id sev script name fix test; do
-    case "$id" in ''|\#*) continue ;; esac
-    printf '%-6s %-6s %-34s %s\n' "$id" "$sev" "$name" "$fix"
+  while IFS= read -r line || [ -n "$line" ]; do
+    parse_line "$line"; rc=$?
+    [ "$rc" -eq 3 ] && continue
+    [ "$rc" -eq 2 ] && exit 2
+    [ -z "$P_ID" ] && continue
+    printf '%-6s %-6s %-34s %s\n' "$P_ID" "$P_SEV" "$P_NAME" "$P_FIX"
   done < "$REG"
   exit 0
 fi
 
 if [ "$MODE" = "--self-test" ]; then
-  while IFS='|' read -r id sev script name fix test; do
-    case "$id" in ''|\#*) continue ;; esac
-    [ -n "$ONLY" ] && [ "$ONLY" != "$id" ] && continue
-    echo "--- $id 自测 ---"
-    sh "scripts/lint/$script" --self-test || fail=1
+  while IFS= read -r line || [ -n "$line" ]; do
+    parse_line "$line"; rc=$?
+    [ "$rc" -eq 3 ] && continue
+    [ "$rc" -eq 2 ] && exit 2
+    [ -n "$ONLY" ] && [ "$ONLY" != "$P_ID" ] && continue
+    echo "--- $P_ID 自测 ---"
+    sh "scripts/lint/$P_SCRIPT" --self-test || fail=1
   done < "$REG"
   [ $fail -eq 0 ] && echo "[LINT] 全部规则正反例通过" || echo "[LINT] 存在自测失败"
   exit $fail
 fi
 
-while IFS='|' read -r id sev script name fix test; do
-  case "$id" in ''|\#*) continue ;; esac
-  [ "$sev" = "off" ] && continue
-  [ "$MODE" = "--error-only" ] && [ "$sev" != "error" ] && continue
-  [ -n "$ONLY" ] && [ "$ONLY" != "$id" ] && continue
-  echo "--- $id [$sev] $name ---"
-  if sh "scripts/lint/$script"; then
+while IFS= read -r line || [ -n "$line" ]; do
+  parse_line "$line"; rc=$?
+  [ "$rc" -eq 3 ] && continue
+  [ "$rc" -eq 2 ] && exit 2
+  [ "$P_SEV" = "off" ] && continue
+  [ "$MODE" = "--error-only" ] && [ "$P_SEV" != "error" ] && continue
+  [ -n "$ONLY" ] && [ "$ONLY" != "$P_ID" ] && continue
+  echo "--- $P_ID [$P_SEV] $P_NAME ---"
+  if sh "scripts/lint/$P_SCRIPT"; then
     :
   else
-    if [ "$sev" = "error" ]; then nerr=$((nerr+1)); else nwarn=$((nwarn+1)); fi
+    if [ "$P_SEV" = "error" ]; then nerr=$((nerr+1)); else nwarn=$((nwarn+1)); fi
   fi
 done < "$REG"
 
-echo "[LINT] error 命中 $nerr 条｜warn 命中 $nwarn 条"
+if [ "$MODE" = "--error-only" ]; then
+  echo "[LINT] error 命中 $nerr 条｜warn 未扫描（--error-only）"
+else
+  echo "[LINT] error 命中 $nerr 条｜warn 命中 $nwarn 条"
+fi
 [ "$nerr" -gt 0 ] && exit 1
 [ "$MODE" = "--strict" ] && [ "$nwarn" -gt 0 ] && exit 1
 exit 0

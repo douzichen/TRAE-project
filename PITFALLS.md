@@ -541,3 +541,13 @@
 - 证据：docs/handoff/CURRENT.md 本批 diff；RETRO-LOG 5 行补录；四份 nightly 报告
 - 关联：schedules/daily-retro.md、rules/07、ADR-034、P-034、P-047
 - 状态：已落实
+
+### P-052：lint 新判据使"新增 md 未暂存即自检失败"，第二次踩中同一类顺序陷阱
+- 日期：2026-12-01
+- 现象：新建 docs/LINT-REGISTRY.md 后直接跑 link_check，被判死链（P-049 新判据），需先 git add 再跑；同一步骤在 11-27 与 12-01 各遇到一次。
+- 根因：link_check 以 git 索引为判据（正确），但"新增文件须先暂存"属操作顺序知识，只写在提示词里、未写进注册表与文档；发现后未按 rules/09「发现即登记」落候选。
+- 影响：自检耗时、易误判"脚本坏了"；派发给外部 Agent 时同样会踩。
+- 防复发机制：① link_check 文案已区分"未暂存"与"本地专属"（自动检查级）；② docs/LINT-REGISTRY.md 增"操作顺序"节；③ 标准同步提示词补一句。
+- 证据：本次实测（link_check 对未跟踪 docs/LINT-REGISTRY.md 报 [LINK] 并 exit 1；git add 后通过）；F7 文案改动实测（未跟踪新文件提示"未暂存…先 git add"，`.local-rules` 路径提示"本地专属…改用反引号"）；`docs/LINT-REGISTRY.md` 操作顺序节
+- 关联：P-049、rules/09 lint 节、scripts/link_check.sh
+- 状态：已落实

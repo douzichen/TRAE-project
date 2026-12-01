@@ -60,6 +60,7 @@
 │   ├── CLAIMS.md          # 并行认领台账（认领人/范围/时间/状态，规则见 rules/13）
 │   ├── BACKLINKS.md       # 反向链接索引（由 scripts/link_check.sh 自动生成）
 │   ├── CONFLICT-MATRIX.md # 分册×分册冲突交叉表（人工维护，规则改动后必须更新）
+│   ├── LINT-REGISTRY.md   # 可执行规则（lint）人读版：规则 ID/严重级/正反例（机器真源 scripts/lint/registry.conf）
 │   ├── ROLE-SWITCH-CHECK.md # 跨 Agent 接入前置自查（5 问，AGENT-ADAPTER 开工前置条件）
 │   ├── handoff/           # 交接快照：CURRENT.md 为唯一"当前交接"（规则见 rules/07）
 │   └── adr/               # 决策记录：一条一文件，写清理由与否决项
@@ -70,6 +71,11 @@
 ├── deploy-key.pub         # Deploy key 公钥档案（可入库；私钥在 .secrets/，永不入库）
 │
 ├── scripts/               # 防复发自检脚本（挂 git hook 自动执行）
+│   ├── lint/              # 可执行规则（lint）：注册表与规则脚本
+│   │   ├── registry.conf  # 机器真源：ID|severity|脚本|规则名|可自动修|正反例（当前 R-001~R-003）
+│   │   ├── R-001-metrics-ledger.sh # warn：HEAD 当天须有 METRICS 入账行
+│   │   ├── R-002-untracked-sensitive.sh # error：工作区不得有未跟踪的敏感/临时文件
+│   │   └── R-003-adr-numbering.sh # error：ADR 编号连续且全部登记 INDEX
 │   ├── md_check.sh        # pre-commit：INDEX 登记、坑编号连续、标题去重、关键分册防误删
 │   ├── link_check.sh      # pre-commit：死链校验、双向链接结构、分册索引登记、生成反向链接
 │   ├── session_start_check.sh # 新窗口开工自检（只读）：同源、版本、交接快照、金丝雀
