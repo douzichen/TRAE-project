@@ -176,6 +176,7 @@
 - AGENTS.md
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
+- docs/LINT-REGISTRY.md
 - docs/adr/ADR-020-skill-metadata-spec.md
 - docs/adr/ADR-026-nine-item-rulings-deadline-desensitization.md
 - docs/adr/ADR-030-version-identity-and-external-drafts.md

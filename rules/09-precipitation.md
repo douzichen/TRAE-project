@@ -23,6 +23,14 @@
 - **检查即脚本**：防复发机制优先做成脚本并挂 git hook（`git config core.hooksPath .githooks`）；现有门禁清单与串联顺序以 `scripts/` 与 `.githooks/pre-commit` 为准（如 `md_check.sh` 校验 INDEX 登记与坑编号连续、`pre-push-check.sh` 做凭据自检、`delivery_report.sh` 生成交付草稿），本册不逐一枚举，避免脚本增减后清单漂移。机器能拦的不再依赖清单。
 - **派发必用模板**：派发子 Agent 任务必须使用 `skills/S-001-subagent-dispatch.md`，填齐依据、边界、产出与验收；子 Agent 返回时按模板逐项核对。任务级具体约束只写进提示词，不写入本文件。
 
+## 可执行规则（lint）的沉淀（2026-12-01）
+
+- **适用**：凡"可机械判定"的问题（格式、编号、台账缺口、未跟踪敏感文件等），沉淀形态优先是可执行规则，不是再加一段文字条款（遵循「自动检查 > 模板 > 规则文本」）。
+- **唯一链路**：发现即登记候选 → 按根因聚合去重 → 派子 Agent 落盘（规则脚本＋正例＋反例＋报错文案）→ 独立反方只找误报（误报率 >5% 退回）→ 主 Agent 审核通过 → 写入注册表，初始 `off`/`warn` → 观察期零误报后升 `error`。
+- **强制约束**：无正反例用例不得入表；一步到位设 `error` 属违规；同一根因由不同 Agent 各写一份属违规；已有等价门禁的复用其 ID，不另写一份（防双源漂移）。
+- **登记位置**：机器真源 `scripts/lint/registry.conf`，人读版 [docs/LINT-REGISTRY.md](../docs/LINT-REGISTRY.md)，执行器 `scripts/lint_runner.sh`（`--list`/`--rule`/`--strict`/`--self-test`）。
+- **退役**：长期零命中或被频繁豁免的规则标 `off` 并记录理由，编号不复用、条目不删除。
+
 ## 外部 Agent 读取沉淀的标准动作（2026-11-25，[ADR-033](../docs/adr/ADR-033-precipitation-dispatch-and-mirror.md)）
 
 - **读沉淀四步**：① `git pull --ff-only origin main` 并报出拉取前后 commit——本地无未推送提交时须与 `git ls-remote origin main` 一致，有本地提交时改报 ahead 数（一次会话已按 [04](04-roles-and-dispatch.md) ADR-019 握手 pull 过的，①豁免）；② 按总纲路由表定位分册；③ 按任务检索 [skills/INDEX.md](../skills/INDEX.md)、[workflows/INDEX.md](../workflows/INDEX.md) 的触发词列定位沉淀文件（或 `grep -l "<触发词>" skills/*.md`；无终端无 git 的降级档按已同步的静态 INDEX 检索并在交付中声明版本滞后风险）；④ 已加载哪些沉淀资产并入 [09](09-precipitation.md)「交接必填」栏声明，不单列。
