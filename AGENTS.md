@@ -16,7 +16,7 @@
 | 决策方法、审查方法、复盘节奏、任务分级 | [06](rules/06-quality.md) |
 | 待确认事项、会话交接 | [07](rules/07-pending-and-handoff.md) |
 | 文档一致性、提交推送、版本与 tag | [08](rules/08-alignment-and-versioning.md) |
-| 沉淀 skill/workflow 的触发与做法 | [09](rules/09-precipitation.md) |
+| 沉淀 skill/workflow、可验证改进（实验台账 E-xxx） | [09](rules/09-precipitation.md) |
 | 坑的记录、复盘与升级 | [10](rules/10-lessons.md) |
 | 回滚手段 | [11](rules/11-rollback.md) |
 | 规则库体积、读不完怎么办、按需加载 | [12](rules/12-context-budget.md) |

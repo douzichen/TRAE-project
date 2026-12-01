@@ -183,6 +183,7 @@
 - docs/adr/ADR-030-version-identity-and-external-drafts.md
 - docs/adr/ADR-033-precipitation-dispatch-and-mirror.md
 - docs/adr/ADR-038-lint-registry-governance.md
+- docs/adr/ADR-039-experiment-ledger.md
 - rules/03-skill-sync.md
 - rules/04-roles-and-dispatch.md
 - rules/10-lessons.md
