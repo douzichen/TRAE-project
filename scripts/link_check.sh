@@ -16,6 +16,32 @@ edges=".git/backlinks-edges.tmp"
 trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp 2>/dev/null || true' EXIT
 
 # 1) 死链校验 + 收集链接边（一次遍历，边格式：源文件<TAB>目标文件名）
+# P-055：跟踪清单只取一次（原实现对每条链接起一次 git ls-files，Windows 下 841 条链接耗时 201s）
+tracked=".git/linkcheck-tracked.tmp"
+git ls-files > "$tracked" 2>/dev/null || { echo "[LINK] 无法读取 git 索引"; fail=1; }
+trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp .git/linkcheck-tracked.tmp 2>/dev/null || true' EXIT
+
+# 把「源文件所在目录 + 相对目标」归一为仓库根相对路径（纯内建，不 fork）
+norm() {
+  p="$1/$2"; out=""
+  oldIFS=$IFS; IFS=/
+  for seg in $p; do
+    case "$seg" in
+      ''|.) continue ;;
+      ..) case "$out" in */*) out=${out%/*} ;; *) out="" ;; esac ;;
+      *) out=${out:+$out/}$seg ;;
+    esac
+  done
+  IFS=$oldIFS
+  printf '%s' "$out"
+}
+is_tracked() {
+  [ -s "$tracked" ] || return 1
+  rel=$(norm "$1" "$2")
+  grep -Fqx "$rel" "$tracked" && return 0   # 文件
+  grep -Fq "$rel/" "$tracked"               # 目录：其下有任一被跟踪文件即视为存在
+}
+
 for f in $files; do
   dir=$(dirname "$f")
   targets=$(grep -oE '\]\([^)]+\)' "$f" 2>/dev/null | sed 's/^](//; s/)$//' | grep -vE '^(https?|mailto|#)' || true)
@@ -27,7 +53,7 @@ for f in $files; do
       if [ -e "$dir/$t" ]; then
         # P-049：目标在磁盘存在但未被 git 跟踪（.local-rules/ 等本地专属路径）——
         # 干净克隆必然缺失，属死链变体；以 git ls-files 为判据，不依赖作者本机环境，无豁免。
-        if [ -z "$(cd "$dir" 2>/dev/null && git ls-files -- "$t" 2>/dev/null)" ]; then
+        if ! is_tracked "$dir" "$t"; then
           case "$t" in
             *.local-rules/*|*.local-rules|.local-rules/*|.local-rules)
               echo "[LINK] 本地专属路径禁止 markdown 链接（干净克隆必死链），改用反引号：$t" ;;

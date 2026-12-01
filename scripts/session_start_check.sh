@@ -117,6 +117,13 @@ if ls .local-rules/ENTRY-IRON-*.md >/dev/null 2>&1; then
   sh scripts/local_rules_check.sh 2>/dev/null || true
 fi
 
+# [P-056] pre-commit 是否真的生效：core.hooksPath 未设时 lint 阻断静默失效（仅告警，不改 git config）
+hp=$(git config --get core.hooksPath 2>/dev/null || true)
+if [ "$hp" != ".githooks" ]; then
+  echo "[SESSION][WARN] core.hooksPath=${hp:-未设置}，.githooks 未启用——pre-commit 的 lint（R-002/R-003）不会触发"
+  echo "          修正：git config core.hooksPath .githooks （只读 Agent 不配置，只需在报告中申报该值）"
+fi
+
 case "$state" in
   0) echo "[SESSION] 自检通过：可以开工（本次未改工作区）" ;;
   1) echo "[SESSION] 自检未通过：按上面每条的“处理/结论”修正后重跑" ;;

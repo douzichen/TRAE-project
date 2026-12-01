@@ -571,3 +571,23 @@
 - 证据：WorkBuddy 12-01 报告实测（3 脚本 numstat 为空、restore 后 pull 成功、HEAD 与 ls-remote 均 08390a8）；docs/LINT-REGISTRY.md「操作顺序」节
 - 关联：rules/08、docs/LINT-REGISTRY.md、P-053
 - 状态：已落实（判据与动作）；`.gitattributes` 待评估
+
+### P-055：link_check 对每条链接起一次 git 子进程，Windows 下 841 条链接耗时 201 秒
+- 日期：2026-12-01
+- 现象：WorkBuddy 在 Windows Git Bash 跑 `link_check.sh`，耗时 201 秒；同一脚本在 Linux 沙箱约 1 秒。它只能自建内联等价函数绕过，未改脚本。
+- 根因：P-049 判据实现为"每条链接执行一次 `cd <dir> && git ls-files -- <target>`"，进程创建开销在 Windows 被放大数百倍；链接数与进程数线性相关，链接只会越来越多。
+- 影响：门禁慢到会被工具层当超时中断（WorkBuddy 另一台机器已因此出现 SIGTERM 误判）；慢门禁会被绕过或干脆不跑，等于失效。
+- 防复发机制：① `git ls-files` 只取一次落 `.git/linkcheck-tracked.tmp`，逐条改为 `grep -Fqx` 精确匹配＋`grep -Fq "dir/"` 目录前缀匹配，纯内建归一化路径不 fork；② 三类负例（本地专属路径、未暂存新文件、真死链）保留为回归验证；③ 门禁耗时纳入观测（>10s 视为异常）。
+- 证据：改前/改后实测（Linux 1.06s→0.83s；WorkBuddy 报 Windows 201s）；负例回归：`[LINK] 本地专属路径…`、`[LINK] 未暂存…`、`[LINK] 死链…` 三类均仍 exit 1；正例 `[LINK] 链接与结构校验通过`
+- 关联：scripts/link_check.sh、P-049、P-052
+- 状态：已落实
+
+### P-056：pre-commit 已接入 lint，但 core.hooksPath 未设，规则实际不生效
+- 日期：2026-12-01
+- 现象：WorkBuddy 实测 `git config --get core.hooksPath` 为空，`.githooks/pre-commit` 内容虽已接入 `lint_runner.sh --error-only`，但提交时根本不触发；两台外部设备同样如此。
+- 根因：钩子只在 `core.hooksPath=.githooks` 时生效；ADR-033 决策 5 刻意不去改 `git config`，导致"接入了＝以为生效了"的错觉。
+- 影响：error 级规则（R-002 敏感文件、R-003 ADR 断档）在未配置的克隆上完全不拦；防护存在但静默失效，比没有更危险。
+- 防复发机制：① `session_start_check.sh` 增一条检查：`core.hooksPath` 不等于 `.githooks` 时显式告警并给出 `git config core.hooksPath .githooks`；② docs/LINT-REGISTRY.md 增「启用要求」节；③ 交付与同步提示词要求外部 Agent 报该配置值（只读 Agent 不配置，只申报）。
+- 证据：WorkBuddy 12-01 报告实测（hooksPath 未设）；scripts/session_start_check.sh 新增检查段；docs/LINT-REGISTRY.md「启用要求」节
+- 关联：ADR-033、ADR-038、scripts/session_start_check.sh
+- 状态：已落实

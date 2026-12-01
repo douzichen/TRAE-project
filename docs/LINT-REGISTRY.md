@@ -62,6 +62,13 @@
 - Windows 上 `git status` 显示脚本已修改、而 `git diff --numstat` 为空时，属行尾（CRLF）伪改动：执行 `git restore --source=HEAD <path>` 后重试 `git pull --ff-only`；**不得 commit、不得 reset**（P-054）。
 - 自测必须在**同时覆盖 Linux 与 Windows Git Bash** 的前提下通过：脚本不得依赖删除临时文件的成功与否（P-053）。
 
+## 八、启用要求（P-056）
+
+- 钩子只在 `git config core.hooksPath` 指向 `.githooks` 时生效。未配置的克隆里，`.githooks/pre-commit` 内容即使已接 `lint_runner.sh --error-only`，提交时也不会触发——**接入了不等于生效了**。
+- 本机启用：`git config core.hooksPath .githooks`（只改本地 `.git/config`，不写进仓库，也不影响他人）。
+- `scripts/session_start_check.sh` 会在开工自检时检查该配置：不等于 `.githooks` 时显式告警并给出修正命令。
+- 只读 Agent（验证型）不配置钩子，但**必须在报告中申报该值**，并手工跑 `--error-only` 作为等效验证；不得因"钩子已接入"而声称有阻断能力。
+
 ## 相关
 
 - 流程与触发：[rules/09](../rules/09-precipitation.md)
