@@ -6,8 +6,11 @@
 
 | 编号 | 根因假设 | 改动(file:line) | 指标+基线 | 指标类型 | 改前预测 | 实测 | 环境 | 状态 | 关联 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E-001 | 规则库只记结论不记改前预测，导致无法区分"经验证有效"与"事后合理化" | scripts/lint/R-004-experiment-ledger.sh;scripts/lint/registry.conf;rules/09-precipitation.md;docs/EXPERIMENTS.md;docs/LINT-REGISTRY.md;docs/adr/ADR-039-experiment-ledger.md;docs/adr/INDEX.md;docs/BACKLINKS.md;PITFALLS.md | R-004 warn 命中次数 / 基线 0 | 计数 | 上线 30 天内 R-004 至少命中 1 次；人工复核确认为错报的次数 ≤1 | | Linux 沙箱 dash/bash；Git Bash 未测（晋升前必测） | 进行中 | ADR-039 |
+| E-001 | 规则库只记结论不记改前预测，导致无法区分"经验证有效"与"事后合理化" | scripts/lint/R-004-experiment-ledger.sh;scripts/lint/registry.conf;rules/09-precipitation.md;docs/EXPERIMENTS.md;docs/LINT-REGISTRY.md;docs/adr/ADR-039-experiment-ledger.md;docs/adr/INDEX.md;docs/BACKLINKS.md;PITFALLS.md | R-004 warn 命中次数 / 基线 0 | 计数 | 上线 30 天内 R-004 至少命中 1 次；人工复核确认为错报的次数 ≤1 | 预测缺测量前提（无触发点/无复核人/无起点），DSH 复核判"伪定量"，首期无效，见 E-002 | Linux 沙箱 dash/bash；Git Bash 未测（晋升前必测） | 已放弃 | ADR-039、E-002 |
+
+| E-002 | R-004 无自动触发点且预测缺测量前提（谁跑/何时/基线），台账无法产生证据 | scripts/session_start_check.sh;docs/EXPERIMENTS.md;rules/09-precipitation.md;docs/LINT-REGISTRY.md;docs/adr/ADR-039-experiment-ledger.md | R-004 warn 命中次数 / 基线 0 | 计数 | 接入 session_start_check 后 30 天内，每次会话产出 1 条 R-004 结论；期间 warn 命中 ≥1 次（缺行或缺字段任一）；误报 ≤1 次 | | Linux 沙箱 dash/bash（触发点：session_start_check；复核人：主审；起点 2026-12-02） | 进行中 | ADR-039、E-001 |
 
 - ① 预测一经提交不可改（只可补实测、改状态）。
 - ② 放弃原因只写本表。
 - ③ 2026-12-01 前不回填。
+- ④ 预测须含测量前提：谁在何时跑、基线从哪来。缺测量前提视为不合格，该行记"已放弃"并另起新行，不得改原预测。

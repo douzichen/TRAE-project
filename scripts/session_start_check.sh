@@ -129,4 +129,9 @@ case "$state" in
   1) echo "[SESSION] 自检未通过：按上面每条的“处理/结论”修正后重跑" ;;
   2) echo "[SESSION] 自检不完整：版本未核对，交付须声明" ;;
 esac
+
+# R-004 实验台账（warn 级）：会话启动产出一次证据，避免台账"有规则无触发"（E-002）
+if [ -f scripts/lint_runner.sh ]; then
+  sh scripts/lint_runner.sh --rule R-004 2>&1 | sed 's/^/[SESSION]/'
+fi
 exit "$state"
