@@ -51,6 +51,7 @@
 
 - 规则原意、阈值数字（以 [scripts/budget.conf](../scripts/budget.conf) 为准）、审计资产（PITFALLS、ADR、reports、审查结论）、D-1~D-7 的项数。
 - **推送权**：验证型 Agent 一律只读——可本地 commit 跑门禁，但禁止 `git push`、开 PR、上传任何文件到 GitHub；不装 `.githooks`（会自动恢复推送凭据）、不配 deploy key / token / `gh auth login`（用户明确限制，见 [rules/04](../rules/04-roles-and-dispatch.md)、[ADR-015](../docs/adr/ADR-015-validation-agents-readonly.md)）。
+- **实验台账（ADR-039）**：只读 Agent 不在 EXPERIMENTS.md 建行、不建项目侧台账；核验任务只贴既有 E 行原文并核对九列与"测量前提"。建行由有写权限方执行；规则库与项目两侧台账不合并、不互抄 E 编号（2026-12-03，DSH 三轮试跑暴露口径冲突后采纳）。
 
 ## 失败处理
 

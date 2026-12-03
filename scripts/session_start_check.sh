@@ -39,6 +39,13 @@ fi
 # 3) 版本核对：用 FETCH_HEAD 而不依赖本地 origin/main 引用（无 refspec 时不会更新）
 head_short=$(git rev-parse --short HEAD 2>/dev/null)
 echo "[SESSION] 本地 HEAD：$head_short"
+# R-004 实验台账（warn 级）：会话启动产出一次证据，避免台账"有规则无触发"（E-002、P-061）
+# 定义成函数并在 exit 3（版本落后）早退前也执行：落后副本同样要留观测记录（P-061 修复）
+run_r004() {
+  if [ -f scripts/lint_runner.sh ]; then
+    sh scripts/lint_runner.sh --rule R-004 2>&1 | sed 's/^/[SESSION]/'
+  fi
+}
 if GIT_TERMINAL_PROMPT=0 git fetch --quiet origin main 2>/dev/null; then
   remote_short=$(git rev-parse --short FETCH_HEAD 2>/dev/null)
   behind=$(git rev-list --count HEAD..FETCH_HEAD 2>/dev/null)
@@ -48,6 +55,7 @@ if GIT_TERMINAL_PROMPT=0 git fetch --quiet origin main 2>/dev/null; then
     # 落后即早退给出唯一动作；拉取后重跑本脚本补全交接快照与金丝雀检查
     echo "[SESSION] 本地落后远端 $behind 个提交：先 git pull --ff-only origin main 再开工（开工强制握手，ADR-019）"
     echo "[SESSION] 用户要求锁定版本时，在交付声明「落后 $behind、按用户指令锁定」"
+    run_r004
     exit 3
   fi
   if [ "$ahead" != "0" ]; then
@@ -130,8 +138,5 @@ case "$state" in
   2) echo "[SESSION] 自检不完整：版本未核对，交付须声明" ;;
 esac
 
-# R-004 实验台账（warn 级）：会话启动产出一次证据，避免台账"有规则无触发"（E-002）
-if [ -f scripts/lint_runner.sh ]; then
-  sh scripts/lint_runner.sh --rule R-004 2>&1 | sed 's/^/[SESSION]/'
-fi
+run_r004
 exit "$state"
