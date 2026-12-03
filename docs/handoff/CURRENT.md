@@ -23,7 +23,7 @@
 ## 坑与未决
 - metrics --dry-run（P-050）、rule_conflict_check.sh（P-011）待建；新机制上线清单并入 LINT-REGISTRY 待办（P-061②）。
 - 调度器实例 I-KJ0OWCZ2WAVB 未按 P-019 重核；豆包机 ITLT-088 仍停 8c76649 ahead 5，待用户本人 reset。
-- 设备侧遗留：DSH 复测 link_check 耗时（回填 E-003 实测列）；R-004 晋升 error 须双平台实跑＋连续 10 次 0 误报。
+- 设备侧遗留：无——E-006 已验（DSH 机中位数 76.63s ≤120s，三次 42.6s、112.4s、76.6s）；R-004 晋升 error 须双平台实跑＋连续 10 次 0 误报（观察期至 12-15）。
 
 ## 新鲜度核对
 - 读者执行 `git log -1 --format='%h %s' -- docs/handoff/CURRENT.md` 与本文件核对，不一致以 git log 为准（P-018）。
