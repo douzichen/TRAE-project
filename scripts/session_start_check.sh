@@ -46,7 +46,9 @@ run_r004() {
     sh scripts/lint_runner.sh --rule R-004 2>&1 | sed 's/^/[SESSION]/'
   fi
 }
+fetched_ok=0
 if GIT_TERMINAL_PROMPT=0 git fetch --quiet origin main 2>/dev/null; then
+  fetched_ok=1
   remote_short=$(git rev-parse --short FETCH_HEAD 2>/dev/null)
   behind=$(git rev-list --count HEAD..FETCH_HEAD 2>/dev/null)
   ahead=$(git rev-list --count FETCH_HEAD..HEAD 2>/dev/null)
@@ -83,6 +85,19 @@ if [ -f docs/handoff/CURRENT.md ]; then
     n_since=$(git rev-list --count "$last_full..HEAD" 2>/dev/null)
     echo "[SESSION] 交接快照：$last"
     echo "[SESSION] 交接快照距今 ${n_since} 个提交（仅供参考：快照按交付更新，不构成失败）"
+    # [ADR-013] CURRENT 新鲜度告警（非阻断：不改 state、不改退出码）
+    last_ct=$(git log -1 --format=%ct -- docs/handoff/CURRENT.md 2>/dev/null)
+    now_ct=$(date +%s)
+    case "$last_ct" in
+      ''|*[!0-9]*) ;;
+      *)
+        if [ $((now_ct - last_ct)) -gt 172800 ]; then
+          echo "[SESSION] CURRENT.md 已 >2 天未更新，以 git log 为准（ADR-013）"
+        fi
+        if [ "$fetched_ok" = 1 ] && [ "$n_since" -gt 5 ]; then
+          echo "[SESSION] CURRENT 落后 HEAD ${n_since} 个提交"
+        fi ;;
+    esac
   fi
 else
   echo "[SESSION] 无交接快照：交付中声明“无交接快照，仅依据仓库与 git log 作答”"

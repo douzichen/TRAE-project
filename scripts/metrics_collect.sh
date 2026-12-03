@@ -47,8 +47,9 @@ do_append() {
     echo "[METRICS] 警告：取不到 HEAD 短 sha，本次不记录（非阻断）" >&2
     return 0
   fi
-  day=$(git log -1 --format='%ad' --date=short 2>/dev/null | head -n 1)
-  [ -n "$day" ] || day=$(date +%Y-%m-%d 2>/dev/null) || day="（未知日期）"
+  # 日期与 R-001 同源：统一 TZ=Asia/Shanghai（git 用 short-local 使 TZ 生效，非提交原时区）
+  day=$(TZ=Asia/Shanghai git log -1 --format='%ad' --date=short-local 2>/dev/null | head -n 1)
+  [ -n "$day" ] || day=$(TZ=Asia/Shanghai date +%Y-%m-%d 2>/dev/null) || day="（未知日期）"
   msg=$(git log -1 --format='%s' 2>/dev/null | head -n 1 | tr '\t' ' ')
   [ -n "$msg" ] || msg="（未取得提交信息）"
 
@@ -97,7 +98,8 @@ do_flush() {
   skipped=0
   while IFS="$TAB" read -r day sha msg; do
     [ -n "$sha" ] || continue
-    [ -n "$day" ] || day=$(date +%Y-%m-%d 2>/dev/null) || day="（未知日期）"
+    # 日期与 R-001 同源：统一 TZ=Asia/Shanghai
+    [ -n "$day" ] || day=$(TZ=Asia/Shanghai date +%Y-%m-%d 2>/dev/null) || day="（未知日期）"
     # 已入账过（同一 sha）或文档中已有完全一致的行 → 跳过，保证幂等
     if grep -qxF -- "$sha" "$flushed" 2>/dev/null; then
       skipped=$((skipped + 1)); continue

@@ -35,4 +35,8 @@ if [ -n "$lr_hit" ] || [ -n "$lr_tracked" ]; then
   exit 1
 fi
 echo '[PRE-PUSH][LOCAL-RULES] 本地专属规则闸门通过（.local-rules 未被跟踪、不在推送区间）'
+
+# ---------------- [R-005] 提交信息数字声称对账（2026-12-03 接线） ----------------
+# pre-commit 不接（提交时 message 尚未定型）；R-005 为 warn 级：只报不阻断，退出码忽略。
+"$root/scripts/lint_runner.sh" --rule R-005 >&2 || :
 exit 0

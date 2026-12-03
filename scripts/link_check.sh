@@ -7,6 +7,30 @@ export LC_ALL=C
 cd "$(git rev-parse --show-toplevel)"
 fail=0
 
+# LINK_TIMING=1 时打印各阶段耗时（毫秒，date +%s%N 差值）；未设置时输出与行为完全不变。
+# 个别精简 date 不支持 %N 时会输出非数字，下方 case 校验自动跳过计时，不影响主流程。
+t_start=""; t_prev=""
+if [ "${LINK_TIMING:-}" = 1 ]; then
+  t_start=$(date +%s%N 2>/dev/null) || t_start=""
+  t_prev=$t_start
+fi
+t_mark(){  # $1=阶段名
+  [ "${LINK_TIMING:-}" = 1 ] || return 0
+  n=$(date +%s%N 2>/dev/null) || return 0
+  case "$n" in ''|*[!0-9]*) return 0 ;; esac
+  if [ -n "$1" ] && [ -n "$t_prev" ]; then
+    echo "[LINK][t] $1 $(( (n - t_prev) / 1000000 ))ms"
+  fi
+  t_prev=$n
+}
+t_total(){
+  [ "${LINK_TIMING:-}" = 1 ] || return 0
+  case "$t_start" in ''|*[!0-9]*) return 0 ;; esac
+  n=$(date +%s%N 2>/dev/null) || return 0
+  case "$n" in ''|*[!0-9]*) return 0 ;; esac
+  echo "[LINK][t] 总计 $(( (n - t_start) / 1000000 ))ms"
+}
+
 files=$(ls AGENTS.md AGENTS-GLOBAL.md README.md PITFALLS.md 2>/dev/null; find rules docs skills workflows schedules -name '*.md' 2>/dev/null | sort)
 [ -n "$files" ] || { echo "[LINK] 未找到待校验的 md 文件"; exit 1; }
 
@@ -31,9 +55,11 @@ bl_tmp=$(write_or_fallback "$bl_tmp" "docs/.backlinks-new.tmp")
 trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp .git/linkcheck-tracked.tmp .git/linkcheck-untracked.tmp .git/linkcheck-fail.tmp docs/.linkcheck-fail.tmp .git/linkcheck-struct.tmp docs/.linkcheck-struct.tmp .git/backlinks-new.tmp docs/.backlinks-new.tmp 2>/dev/null || true' EXIT
 
 git ls-files > "$tracked" 2>/dev/null || { echo "[LINK] 无法读取 git 索引"; exit 1; }
+t_mark "ls-files 跟踪清单"
 git ls-files --others > "$untracked" 2>/dev/null || : > "$untracked"
 # 被 .gitignore / .git/info/exclude 排除的本地文件（如 .local-rules/）也要算"磁盘存在但未跟踪"
 git ls-files --others --ignored --exclude-standard >> "$untracked" 2>/dev/null || true
+t_mark "ls-files 未跟踪清单"
 
 # 1) 死链 + 未暂存 + 链接边：一次 awk 遍历全部 md，零 per-link 进程
 awk -v tf="$tracked" -v uf="$untracked" -v ef="$edges" -v xf="$links_fail" '
@@ -88,6 +114,7 @@ FNR == 1 {
     print FILENAME "\t" parts[n] > ef
   }
 }' $files
+t_mark "awk 扫描"
 
 # 2)+3) 双向链接结构与总纲索引登记：一次 awk 遍历全部分册
 awk -v xf="$struct_fail" '
@@ -107,6 +134,7 @@ FNR == 1 {
 }
 END { if (prev != "") chk(prev, g, r) }
 ' rules/*.md
+t_mark "结构检查"
 
 # 3b) 孤立分册 + 4) 反向链接索引：一次 awk 完成（边先去重，避免重复条目）
 sort -u "$edges" -o "$edges"
@@ -134,7 +162,9 @@ BEGIN {
   }
   ARGC = 1
 }' rules/*.md
+t_mark "BACKLINKS 生成"
 
+t_total
 if [ -s "$links_fail" ]; then cat "$links_fail"; fail=1; fi
 if [ -s "$struct_fail" ]; then cat "$struct_fail"; fail=1; fi
 
