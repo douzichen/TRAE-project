@@ -90,3 +90,4 @@
 | 2026-12-03 | perf(link): E-006 进程数 9→7（两次 ls-files 带 -t、根清单内建、awk 内排序去重、内建覆盖 BACKLINKS） | 11 门禁 | - |
 | 2026-12-03 | docs(experiment): E-006 置已测（DSH 中位数 76.63s，预测全条款兑现）；CURRENT 设备侧遗留清零 | 11 门禁 | - |
 | 2026-12-03 | fix(handoff): CURRENT 现状段与台账实况对齐（Qoder 首跑抓出滞后，E-003/E-006 与 R-005 补记） | 11 门禁 | - |
+| 2026-12-03 | docs(agent): Qoder 首接建档（ADR-022 补充记录）＋台账空行/行序修复＋低档机门禁判定口径（LINT-REGISTRY 九节） | 11 门禁 | - |
