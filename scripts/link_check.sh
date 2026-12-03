@@ -1,7 +1,8 @@
 #!/bin/sh
 # 规则库链接与结构校验（pre-commit 卡点）：死链、双向链接结构、索引登记、反向链接生成
-# 性能（P-055、P-059）：判定全部收进 awk 单进程，进程数与链接数解耦。
-# 原实现每链接起 1~2 次 grep，Windows Git Bash 下 377 条链接达数百秒并挂起（DSH 两次未完成）。
+# 性能（P-055、P-059、E-006）：进程数是 Windows 低端机的唯一可控变量（DSH 机单进程 14~20s）。
+# 本版外部进程 7 个：rev-parse / find / git ls-files×2 / awk×2 / git add；判定全在 awk 内。
+# 原实现每链接起 1~2 次 grep（377 条链接数百秒，P-055），后 9 个进程（P-059），现 7 个。
 set -e
 export LC_ALL=C
 cd "$(git rev-parse --show-toplevel)"
@@ -31,7 +32,13 @@ t_total(){
   echo "[LINK][t] 总计 $(( (n - t_start) / 1000000 ))ms"
 }
 
-files=$(ls AGENTS.md AGENTS-GLOBAL.md README.md PITFALLS.md 2>/dev/null; find rules docs skills workflows schedules -name '*.md' 2>/dev/null | sort)
+# 根文件清单用内建 test 替代 ls（E-006：省一个进程）
+files=""
+for rf in AGENTS.md AGENTS-GLOBAL.md README.md PITFALLS.md; do
+  [ -f "$rf" ] && files="$files $rf"
+done
+files="$files $(find rules docs skills workflows schedules -name '*.md' 2>/dev/null)"
+files=${files# }
 [ -n "$files" ] || { echo "[LINK] 未找到待校验的 md 文件"; exit 1; }
 
 # 临时文件一律仓库内相对路径（P-017）：mktemp 会返回带盘符/绝对路径，
@@ -54,11 +61,12 @@ struct_fail=$(write_or_fallback "$struct_fail" "docs/.linkcheck-struct.tmp")
 bl_tmp=$(write_or_fallback "$bl_tmp" "docs/.backlinks-new.tmp")
 trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp .git/linkcheck-tracked.tmp .git/linkcheck-untracked.tmp .git/linkcheck-fail.tmp docs/.linkcheck-fail.tmp .git/linkcheck-struct.tmp docs/.linkcheck-struct.tmp .git/backlinks-new.tmp docs/.backlinks-new.tmp 2>/dev/null || true' EXIT
 
-git ls-files > "$tracked" 2>/dev/null || { echo "[LINK] 无法读取 git 索引"; exit 1; }
+# E-006：两次 -t 调用替代原三次。注意 --ignored 会全局过滤（--cached --ignored=空集，
+# 未忽略的未跟踪文件也会被吞）——未跟踪清单必须用裸 --others（天然含被忽略文件）。
+# 2026-12-03 两次本机踩坑留痕：64/156 与负例误判死链。
+git ls-files -t > "$tracked" 2>/dev/null || { echo "[LINK] 无法读取 git 索引"; exit 1; }
 t_mark "ls-files 跟踪清单"
-git ls-files --others > "$untracked" 2>/dev/null || : > "$untracked"
-# 被 .gitignore / .git/info/exclude 排除的本地文件（如 .local-rules/）也要算"磁盘存在但未跟踪"
-git ls-files --others --ignored --exclude-standard >> "$untracked" 2>/dev/null || true
+git ls-files -t --others > "$untracked" 2>/dev/null || : > "$untracked"
 t_mark "ls-files 未跟踪清单"
 
 # 1) 死链 + 未暂存 + 链接边：一次 awk 遍历全部 md，零 per-link 进程
@@ -76,9 +84,10 @@ function norm(dir, t,    p, n, i, seg, out) {
   return out
 }
 BEGIN {
-  while ((getline l < tf) > 0) tr[l] = 1
+  # git ls-files -t：H/M/S 等非 ? 标记一律按跟踪，?=磁盘存在未跟踪
+  while ((getline l < tf) > 0) tr[substr(l, 3)] = 1
   close(tf)
-  while ((getline l < uf) > 0) ut[l] = 1
+  while ((getline l < uf) > 0) ut[substr(l, 3)] = 1
   close(uf)
 }
 FNR == 1 {
@@ -116,60 +125,87 @@ FNR == 1 {
 }' $files
 t_mark "awk 扫描"
 
-# 2)+3) 双向链接结构与总纲索引登记：一次 awk 遍历全部分册
-awk -v xf="$struct_fail" '
+# 2)+3)+3b)+4) 结构检查、孤立分册、反向链接索引：一次 awk 完成（E-006：去 sort、去第三个 awk）
+awk -F'\t' -v ef="$edges" -v of="$bl_tmp" -v xf="$struct_fail" '
 function chk(f, g, r) {
   if (!g) print "[LINK] 缺少归属总纲：" f > xf
   if (!r) print "[LINK] 缺少相关分册：" f > xf
   if (index(ag, f) == 0) print "[LINK] 未在总纲索引登记：" f > xf
 }
-BEGIN { while ((getline l < "AGENTS.md") > 0) ag = ag "\n" l; close("AGENTS.md") }
+BEGIN {
+  while ((getline line < "AGENTS.md") > 0) ag = ag "\n" line
+  close("AGENTS.md")
+  # 边去重＋字节序排序（替代原 sort -u 进程；插入排序对 ~800 条开销可忽略，
+  # awk 字符串比较在 LC_ALL=C 下与 sort 字节序一致，保证 BACKLINKS 与既有版本逐字节一致）
+  while ((getline line < ef) > 0) {
+    if (line in seen) continue
+    seen[line] = 1
+    ks[++n] = line
+  }
+  close(ef)
+  for (i = 2; i <= n; i++) {
+    key = ks[i]
+    for (j = i - 1; j >= 1 && ks[j] > key; j--) ks[j + 1] = ks[j]
+    ks[j + 1] = key
+  }
+  for (i = 1; i <= n; i++) {
+    split(ks[i], p, "\t")
+    esrc[i] = p[1]; etgt[i] = p[2]
+  }
+  m = n
+  print "# 反向链接索引（自动生成，请勿手改）" > of
+  print "" > of
+  print "> 由 `scripts/link_check.sh` 生成。修改或新增分册后运行该脚本即可刷新。" > of
+  print "" > of
+}
 FNR == 1 {
-  if (prev != "") chk(prev, g, r)
+  if (prev != "") {
+    chk(prev, g, r)
+    base = prev; sub(/^.*\//, "", base)
+    print "## " base > of
+    print "" > of
+    cnt = 0
+    for (j = 1; j <= m; j++) {
+      if (etgt[j] != base || esrc[j] == prev) continue
+      print "- " esrc[j] > of
+      if (esrc[j] ~ /^rules\//) cnt++
+    }
+    print "" > of
+    if (cnt == 0) print "[LINK] 孤立分册（无其他分册引用）：" prev > xf
+  }
   prev = FILENAME; g = 0; r = 0
 }
 {
   if (index($0, "归属总纲")) g = 1
   if (index($0, "相关分册")) r = 1
 }
-END { if (prev != "") chk(prev, g, r) }
-' rules/*.md
-t_mark "结构检查"
-
-# 3b) 孤立分册 + 4) 反向链接索引：一次 awk 完成（边先去重，避免重复条目）
-sort -u "$edges" -o "$edges"
-awk -F'\t' -v ef="$edges" -v of="$bl_tmp" -v xf="$struct_fail" '
-BEGIN {
-  while ((getline line < ef) > 0) { split(line, p, "\t"); esrc[++m] = p[1]; etgt[m] = p[2] }
-  close(ef)
-  print "# 反向链接索引（自动生成，请勿手改）" > of
-  print "" > of
-  print "> 由 `scripts/link_check.sh` 生成。修改或新增分册后运行该脚本即可刷新。" > of
-  print "" > of
-  for (i = 1; i < ARGC; i++) {
-    f = ARGV[i]
-    base = f; sub(/^.*\//, "", base)
+END {
+  if (prev != "") {
+    chk(prev, g, r)
+    base = prev; sub(/^.*\//, "", base)
     print "## " base > of
     print "" > of
     cnt = 0
     for (j = 1; j <= m; j++) {
-      if (etgt[j] != base || esrc[j] == f) continue
+      if (etgt[j] != base || esrc[j] == prev) continue
       print "- " esrc[j] > of
       if (esrc[j] ~ /^rules\//) cnt++
     }
     print "" > of
-    if (cnt == 0) print "[LINK] 孤立分册（无其他分册引用）：" f > xf
+    if (cnt == 0) print "[LINK] 孤立分册（无其他分册引用）：" prev > xf
   }
-  ARGC = 1
-}' rules/*.md
-t_mark "BACKLINKS 生成"
+}
+' rules/*.md
+t_mark "结构检查与索引"
 
 t_total
 if [ -s "$links_fail" ]; then cat "$links_fail"; fail=1; fi
 if [ -s "$struct_fail" ]; then cat "$struct_fail"; fail=1; fi
 
 if [ "$fail" -eq 0 ]; then
-  mv "$bl_tmp" docs/BACKLINKS.md
+  # 内建逐行覆盖（E-006：省一次 mv 进程；BACKLINKS 约 150 行，内建循环开销可忽略）
+  : > docs/BACKLINKS.md
+  while IFS= read -r bl_line; do printf '%s\n' "$bl_line" >> docs/BACKLINKS.md; done < "$bl_tmp"
   git add docs/BACKLINKS.md 2>/dev/null || true
   echo "[LINK] 链接与结构校验通过，已刷新 docs/BACKLINKS.md"
 else
