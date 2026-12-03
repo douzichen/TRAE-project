@@ -3,8 +3,8 @@
 > 唯一"当前交接"，细则见 [rules/07](../../rules/07-pending-and-handoff.md)、[ADR-013](../adr/ADR-013-handoff-snapshot.md)；只写 git log 与交付报告看不到的内容，限 ~30 行。
 
 ## 现状
-- HEAD＝本批提交；16 册＋ADR-001~039＋PITFALLS 至 P-061；实验台账 EXPERIMENTS：E-001 已放弃（伪定量）、E-002/E-003 进行中（[ADR-039](../adr/ADR-039-experiment-ledger.md)）。
-- lint 体系：R-001/R-004 warn、R-002/R-003 error；`link_check` 已改单次 awk（P-059/E-003，进程数 500→9，Git Bash 复测待 DSH 回填）。
+- HEAD＝本批提交；16 册＋ADR-001~039＋PITFALLS 至 P-061；实验台账 EXPERIMENTS：E-001 已放弃（伪定量）、E-002/E-004/E-005 进行中、E-003/E-006 已测（[ADR-039](../adr/ADR-039-experiment-ledger.md)）。
+- lint 体系：R-001/R-004/R-005 warn、R-002/R-003 error；R-001 已升逐提交覆盖（窗口下界＝METRICS 首入库日）、R-005 声称对账挂 pre-push（E-005）；link_check 进程 7（E-006 已测：DSH 机中位数 76.63s ≤120s）。
 - R-004 触发点已修：`run_r004()` 在 session_start_check 的 exit 3 早退前也执行（P-061）；输出持久化方案待 E-002 复核。
 - 推送凭据流程（12-01 起实测）：沙箱无密钥，推送需用户签发 7 天期 fine-grained token（Contents: RW，双仓），用后即 Revoke；设备侧 Agent 一律只读不受影响。
 - nightly 报告落库 SLA＝1 天（P-051）；11-27~12-03 全部报告已在 reports/（11-28 缺席如实入账）。
