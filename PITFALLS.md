@@ -611,3 +611,13 @@
 - 证据：`docs/EXPERIMENTS.md` E-001「改动」列；`scripts/lint/R-004-experiment-ledger.sh` 判据 b)；`sh scripts/lint_runner.sh --rule R-004` 暂存前后均 exit 0
 - 关联：rules/09、ADR-039、docs/LINT-REGISTRY.md
 - 状态：已落实
+
+### P-059：P-055 只合并了 `git ls-files`，未消除"每链接一次进程"——Windows 下门禁仍挂起
+- 日期：2026-12-03
+- 现象：DSH 在 Windows Git Bash 跑 `link_check.sh`，两次分别在 120s、240s 无任何输出，累计 30/20 分钟，按"同一失败两次即停"终止；同仓 Linux 沙箱 1.06s 通过。P-055 后的实现仍在每条链接上执行 1~2 次 `grep -Fq(x)`。
+- 根因：P-055 只把"每链接一次 `git ls-files`"合并为一次快照，判定仍逐链接起 `grep`；377 条链接约 500 次进程创建，Windows 下进程开销叠加杀软扫描被放大数百倍，表现为"无输出、像卡死"。
+- 影响：门禁在 Windows 端实际不可用；Agent 只能宣告"未完成"，或误判为脚本损坏而跳过，链接门禁等于失效。
+- 防复发机制：① 判定全部收进单个 awk 进程（跟踪/未跟踪清单读入内存数组，归一化与存在性判断在 awk 内完成），进程数与链接数解耦；② 未跟踪清单额外并入 `git ls-files --others --ignored --exclude-standard`，保留 `.local-rules/` 的"本地专属路径"提示；③ 链接边先 `sort -u` 再去重生成 BACKLINKS，避免重复条目；④ 门禁耗时纳入观测：单次 >10s 视为异常。
+- 证据：E-003；改后 Linux 实测 0.024s、进程数 9；三类负例（死链/未暂存/本地专属）均 exit 1；BACKLINKS 与 HEAD 零差异
+- 关联：scripts/link_check.sh、P-049、P-055、P-057、E-003
+- 状态：已落实（Git Bash 复测待 DSH 回填）

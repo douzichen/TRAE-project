@@ -1,116 +1,145 @@
 #!/bin/sh
 # 规则库链接与结构校验（pre-commit 卡点）：死链、双向链接结构、索引登记、反向链接生成
-# 背景：AGENTS.md 已拆为"总纲 + rules/ 分册"，靠相对链接串联；链接一断，规则就找不到了
-# 性能：链接边只遍历一次并落临时文件，反向索引用单次 awk 计算（原实现对每个文件×每条分册都起一次 grep，约 27s，改造后 <2s）
+# 性能（P-055、P-059）：判定全部收进 awk 单进程，进程数与链接数解耦。
+# 原实现每链接起 1~2 次 grep，Windows Git Bash 下 377 条链接达数百秒并挂起（DSH 两次未完成）。
 set -e
 export LC_ALL=C
 cd "$(git rev-parse --show-toplevel)"
 fail=0
 
 files=$(ls AGENTS.md AGENTS-GLOBAL.md README.md PITFALLS.md 2>/dev/null; find rules docs skills workflows schedules -name '*.md' 2>/dev/null | sort)
+[ -n "$files" ] || { echo "[LINK] 未找到待校验的 md 文件"; exit 1; }
 
-# 临时文件一律放在仓库内相对路径（P-017）：mktemp 会返回带盘符/绝对路径，
+# 临时文件一律仓库内相对路径（P-017）：mktemp 会返回带盘符/绝对路径，
 # 在 Windows + git-bash 及带 safe-delete 包装的环境里会被拒绝，导致门禁误失败。
 edges=".git/backlinks-edges.tmp"
-: > "$edges" 2>/dev/null || edges="docs/.backlinks-edges.tmp"
-trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp 2>/dev/null || true' EXIT
-
-# 1) 死链校验 + 收集链接边（一次遍历，边格式：源文件<TAB>目标文件名）
-# P-055：跟踪清单只取一次（原实现对每条链接起一次 git ls-files，Windows 下 841 条链接耗时 201s）
 tracked=".git/linkcheck-tracked.tmp"
-git ls-files > "$tracked" 2>/dev/null || { echo "[LINK] 无法读取 git 索引"; fail=1; }
-trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp .git/linkcheck-tracked.tmp 2>/dev/null || true' EXIT
+untracked=".git/linkcheck-untracked.tmp"
+links_fail=".git/linkcheck-fail.tmp"
+struct_fail=".git/linkcheck-struct.tmp"
+bl_tmp=".git/backlinks-new.tmp"
 
-# 把「源文件所在目录 + 相对目标」归一为仓库根相对路径（纯内建，不 fork）
-norm() {
-  p="$1/$2"; out=""
-  oldIFS=$IFS; IFS=/
-  for seg in $p; do
-    case "$seg" in
-      ''|.) continue ;;
-      ..) case "$out" in */*) out=${out%/*} ;; *) out="" ;; esac ;;
-      *) out=${out:+$out/}$seg ;;
-    esac
-  done
-  IFS=$oldIFS
-  printf '%s' "$out"
+write_or_fallback() {  # $1=首选路径 $2=降级路径
+  : > "$1" 2>/dev/null && { printf '%s' "$1"; return 0; }
+  : > "$2" 2>/dev/null && { printf '%s' "$2"; return 0; }
+  return 1
 }
-is_tracked() {
-  [ -s "$tracked" ] || return 1
-  rel=$(norm "$1" "$2")
-  grep -Fqx "$rel" "$tracked" && return 0   # 文件
-  grep -Fq "$rel/" "$tracked"               # 目录：其下有任一被跟踪文件即视为存在
-}
+edges=$(write_or_fallback "$edges" "docs/.backlinks-edges.tmp")
+links_fail=$(write_or_fallback "$links_fail" "docs/.linkcheck-fail.tmp")
+struct_fail=$(write_or_fallback "$struct_fail" "docs/.linkcheck-struct.tmp")
+bl_tmp=$(write_or_fallback "$bl_tmp" "docs/.backlinks-new.tmp")
+trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp .git/linkcheck-tracked.tmp .git/linkcheck-untracked.tmp .git/linkcheck-fail.tmp docs/.linkcheck-fail.tmp .git/linkcheck-struct.tmp docs/.linkcheck-struct.tmp .git/backlinks-new.tmp docs/.backlinks-new.tmp 2>/dev/null || true' EXIT
 
-for f in $files; do
-  dir=$(dirname "$f")
-  targets=$(grep -oE '\]\([^)]+\)' "$f" 2>/dev/null | sed 's/^](//; s/)$//' | grep -vE '^(https?|mailto|#)' || true)
-  if [ -n "$targets" ]; then
-    for t in $targets; do
-      t=${t%%#*}
-      [ -z "$t" ] && continue
-      case "$t" in *BACKLINKS.md) continue ;; esac
-      if [ -e "$dir/$t" ]; then
-        # P-049：目标在磁盘存在但未被 git 跟踪（.local-rules/ 等本地专属路径）——
-        # 干净克隆必然缺失，属死链变体；以 git ls-files 为判据，不依赖作者本机环境，无豁免。
-        if ! is_tracked "$dir" "$t"; then
-          case "$t" in
-            *.local-rules/*|*.local-rules|.local-rules/*|.local-rules)
-              echo "[LINK] 本地专属路径禁止 markdown 链接（干净克隆必死链），改用反引号：$t" ;;
-            *)
-              echo "[LINK] 未暂存：如为本次新增文件，先 git add 再校验；若确属不入库路径，改用反引号：$t" ;;
-          esac
-          fail=1
-        fi
+git ls-files > "$tracked" 2>/dev/null || { echo "[LINK] 无法读取 git 索引"; exit 1; }
+git ls-files --others > "$untracked" 2>/dev/null || : > "$untracked"
+# 被 .gitignore / .git/info/exclude 排除的本地文件（如 .local-rules/）也要算"磁盘存在但未跟踪"
+git ls-files --others --ignored --exclude-standard >> "$untracked" 2>/dev/null || true
+
+# 1) 死链 + 未暂存 + 链接边：一次 awk 遍历全部 md，零 per-link 进程
+awk -v tf="$tracked" -v uf="$untracked" -v ef="$edges" -v xf="$links_fail" '
+function norm(dir, t,    p, n, i, seg, out) {
+  p = dir "/" t
+  n = split(p, a, "/")
+  out = ""
+  for (i = 1; i <= n; i++) {
+    seg = a[i]
+    if (seg == "" || seg == ".") continue
+    if (seg == "..") { if (index(out, "/") > 0) sub(/\/[^\/]*$/, "", out); else out = ""; continue }
+    out = (out == "" ? seg : out "/" seg)
+  }
+  return out
+}
+BEGIN {
+  while ((getline l < tf) > 0) tr[l] = 1
+  close(tf)
+  while ((getline l < uf) > 0) ut[l] = 1
+  close(uf)
+}
+FNR == 1 {
+  dir = FILENAME
+  if (index(dir, "/") > 0) sub(/\/[^\/]*$/, "", dir); else dir = "."
+}
+{
+  s = $0
+  while (match(s, /\]\([^)]+\)/)) {
+    t = substr(s, RSTART + 2, RLENGTH - 3)
+    s = substr(s, RSTART + RLENGTH)
+    if (t ~ /^(https?:|mailto:|#)/) continue
+    sub(/#.*/, "", t)
+    if (t == "") continue
+    if (t ~ /BACKLINKS\.md$/) continue
+    rel = norm(dir, t)
+    pref = rel "/"
+    trk = (rel in tr)
+    mt = 0
+    if (!trk) for (k in tr) if (index(k, pref) == 1) { mt = 1; break }
+    mu = 0
+    if (!trk && !mt) for (k in ut) if (k == rel || index(k, pref) == 1) { mu = 1; break }
+    if (!trk && !mt && !mu) {
+      print "[LINK] 死链：" FILENAME " -> " t > xf
+    } else if (!trk && !mt && mu) {
+      # P-049：目标存在但未被 git 跟踪（.local-rules/ 等本地专属路径），干净克隆必然缺失
+      if (t ~ /(^|\/)\.local-rules(\/|$)/)
+        print "[LINK] 本地专属路径禁止 markdown 链接（干净克隆必死链），改用反引号：" t > xf
       else
-        echo "[LINK] 死链：$f -> $t"
-        fail=1
-      fi
-      printf '%s\t%s\n' "$f" "${t##*/}" >> "$edges"
-    done
-  fi
-done
+        print "[LINK] 未暂存：如为本次新增文件，先 git add 再校验；若确属不入库路径，改用反引号：" t > xf
+    }
+    n = split(t, parts, "/")
+    print FILENAME "\t" parts[n] > ef
+  }
+}' $files
 
+# 2)+3) 双向链接结构与总纲索引登记：一次 awk 遍历全部分册
+awk -v xf="$struct_fail" '
+function chk(f, g, r) {
+  if (!g) print "[LINK] 缺少归属总纲：" f > xf
+  if (!r) print "[LINK] 缺少相关分册：" f > xf
+  if (index(ag, f) == 0) print "[LINK] 未在总纲索引登记：" f > xf
+}
+BEGIN { while ((getline l < "AGENTS.md") > 0) ag = ag "\n" l; close("AGENTS.md") }
+FNR == 1 {
+  if (prev != "") chk(prev, g, r)
+  prev = FILENAME; g = 0; r = 0
+}
+{
+  if (index($0, "归属总纲")) g = 1
+  if (index($0, "相关分册")) r = 1
+}
+END { if (prev != "") chk(prev, g, r) }
+' rules/*.md
+
+# 3b) 孤立分册 + 4) 反向链接索引：一次 awk 完成（边先去重，避免重复条目）
 sort -u "$edges" -o "$edges"
+awk -F'\t' -v ef="$edges" -v of="$bl_tmp" -v xf="$struct_fail" '
+BEGIN {
+  while ((getline line < ef) > 0) { split(line, p, "\t"); esrc[++m] = p[1]; etgt[m] = p[2] }
+  close(ef)
+  print "# 反向链接索引（自动生成，请勿手改）" > of
+  print "" > of
+  print "> 由 `scripts/link_check.sh` 生成。修改或新增分册后运行该脚本即可刷新。" > of
+  print "" > of
+  for (i = 1; i < ARGC; i++) {
+    f = ARGV[i]
+    base = f; sub(/^.*\//, "", base)
+    print "## " base > of
+    print "" > of
+    cnt = 0
+    for (j = 1; j <= m; j++) {
+      if (etgt[j] != base || esrc[j] == f) continue
+      print "- " esrc[j] > of
+      if (esrc[j] ~ /^rules\//) cnt++
+    }
+    print "" > of
+    if (cnt == 0) print "[LINK] 孤立分册（无其他分册引用）：" f > xf
+  }
+  ARGC = 1
+}' rules/*.md
 
-# 2) 双向链接结构：每个分册必须有"归属总纲"与"相关分册"
-for f in rules/*.md; do
-  [ -e "$f" ] || continue
-  grep -q '归属总纲' "$f" || { echo "[LINK] 缺少归属总纲：$f"; fail=1; }
-  grep -q '相关分册' "$f" || { echo "[LINK] 缺少相关分册：$f"; fail=1; }
-done
+if [ -s "$links_fail" ]; then cat "$links_fail"; fail=1; fi
+if [ -s "$struct_fail" ]; then cat "$struct_fail"; fail=1; fi
 
-# 3) 分册必须在总纲索引中登记（防孤立文件）
-for f in rules/*.md; do
-  [ -e "$f" ] || continue
-  grep -q "rules/$(basename "$f")" AGENTS.md || { echo "[LINK] 未在总纲索引登记：$f"; fail=1; }
-done
-
-# 3b) 分册必须被至少一个其他分册引用（防孤立分册长期无人读）
-for f in rules/*.md; do
-  [ -e "$f" ] || continue
-  base=${f##*/}
-  if ! awk -F'\t' -v b="$base" -v s="$f" '$2==b && $1!=s && $1 ~ /^rules\//' "$edges" | grep -q .; then
-    echo "[LINK] 孤立分册（无其他分册引用）：$f"
-    fail=1
-  fi
-done
-
-# 4) 生成反向链接索引（自动生成，勿手改）
 if [ "$fail" -eq 0 ]; then
-  {
-    echo "# 反向链接索引（自动生成，请勿手改）"
-    echo ""
-    echo '> 由 `scripts/link_check.sh` 生成。修改或新增分册后运行该脚本即可刷新。'
-    echo ""
-    for f in rules/*.md; do
-      base=${f##*/}
-      echo "## $base"
-      echo ""
-      awk -F'\t' -v b="$base" -v s="$f" '$2==b && $1!=s {print "- " $1}' "$edges"
-      echo ""
-    done
-  } > docs/BACKLINKS.md
+  mv "$bl_tmp" docs/BACKLINKS.md
   git add docs/BACKLINKS.md 2>/dev/null || true
   echo "[LINK] 链接与结构校验通过，已刷新 docs/BACKLINKS.md"
 else
