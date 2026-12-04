@@ -663,3 +663,13 @@
 - 证据：WorkBuddy 2026-12-04 报告（三次 `ls-remote`：schannel／502／Empty reply）；E-007 提交后 `lint_runner` 报"缺字段 实测/环境/状态/关联"而提交时为 warn 0；修复后工作区缺列实测输出 `[R-004][工作区] E-010 列数不足：9/10`
 - 关联：skills/S-004、scripts/lint/R-004、docs/EXPERIMENTS.md（E-008、E-009）、P-061
 - 状态：已落实
+
+### P-064：全局 `insteadOf` 改写让"SSH 能通"与"git 走 SSH"变成两件事
+- 日期：2026-12-04
+- 现象：Codex 所在机 `ssh -T git@github.com` 返回 `Permission denied (publickey)`（22 端口 TCP 通），但 `git fetch git@github.com:...` 却连接 443 被重置；查 `C:\Users\ITLT-088\.gitconfig` 发现 `url."https://github.com/".insteadOf = "git@github.com:"`，所有 SSH 写法被静默改写成 HTTPS。
+- 根因：`insteadOf` 是 git 层改写，对用户不可见；排障时"某协议 TCP 可达"不等于"git 实际走了该协议"。两层证据混在一起，会把配置问题误判为网络封锁，进而反复换协议或误开代理。
+- 影响：同步长时间卡在"看起来网络不通"；更危险的是反向场景——把本应走 SSH 的凭据发往被改写的 host。
+- 防复发机制：① 通道排障第一条先跑 `git config --get-regexp 'url\..*\.insteadof'` 并写入报告；② 判定"协议是否可用"以 `GIT_TRACE=1 git ls-remote <url>` 实际走到的 URL 为准，不以 `ssh -T` 为准；③ 报告须并列"TCP 层结果"与"git 层结果"两行，缺一行即视为未探测。
+- 证据：Codex 2026-12-04 同步报告（三协议探测表＋`.gitconfig` 原文）；本机 `ssh` 通而 `git fetch` 重置的实测差异。
+- 关联：rules/04「失败不漂移」、P-062（同族：看起来是 A 实际是 B）
+- 状态：已记录（未改代码）
