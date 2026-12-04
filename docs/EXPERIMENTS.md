@@ -16,6 +16,7 @@
 | E-008 | S-004:74 要求交付附 `ls-remote` 前后快照，rules/04 要求同一失败两次即停；网络中断时两条互斥，Agent 只能第三次重试或被判"缺快照" | skills/S-004-rulebase-onboarding.md | sync 类派发中该冲突被 Agent 上报的次数 / 基线：1（WorkBuddy 2026-12-04 实测三次 `ls-remote` 全失败） | 计数 | 改后 30 天内同类冲突上报 0 次；网络中断场景交付仍可读（前快照＝失败原文，后快照＝"通道中断未取得"）（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-063、ADR-019 |
 | E-009 | R-004 只校验暂存版 EXPERIMENTS.md：作者先跑门禁后 `git add` 时检查的是旧版本，工作区新增的缺列行可整行绕过（E-007 缺 4 列即由此混入） | scripts/lint/R-004-experiment-ledger.sh | 缺列行逃逸次数 / 基线：1（E-007，2026-12-04） | 计数 | 改后工作区与暂存版不同时同时校验两者，工作区问题加「工作区」前缀；自测新增 1 用例全绿；本仓默认跑仍 0 误报（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-063 |
 | E-010 | 443/22 均不可达且禁代理时，S-004 只有在线 pull 一条通道，Agent 只能停工等网络（Codex 2026-12-04 实测两协议全失败） | skills/S-004-rulebase-onboarding.md | 受阻设备可用同步通道数 / 基线：0（Codex 机 HTTPS 与 SSH 均失败） | 计数 | 改后 30 天内 ≥1 台受阻设备经 bundle 通道完成同步且 6 项核验全过；通道本身零配置改动（不改 origin/config/known_hosts）；脏树上禁 ff（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-064、E-008 |
+| E-011 | 只读 Agent 的"零写入"未覆盖门禁与草稿：link_check 原地跑会改 BACKLINKS，Codex 还在根目录留了暂存 handoff.md，最终阻塞 ff 合并 | skills/S-004-rulebase-onboarding.md;docs/EXPERIMENTS.md | 只读 Agent 交付中"仓库零写入"不成立的次数 / 基线：2（WorkBuddy 上轮原仓风险、Codex handoff.md 实际发生） | 计数 | 改后 30 天内零写入类违规 0 次；所有 Agent 门禁在副本跑且报告标注副本路径；S-004 编号连续无重复（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-063、P-064、E-010 |
 
 - ① 预测一经提交不可改（只可补实测、改状态）。
 - ② 放弃原因只写本表。
