@@ -7,3 +7,6 @@
 .env.*
 node_modules/
 *.zip
+
+# 离线同步包属构建产物，不入库
+*.bundle
