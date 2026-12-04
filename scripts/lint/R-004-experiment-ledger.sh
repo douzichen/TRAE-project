@@ -34,6 +34,8 @@ case "${1:-}" in
   mk 未转义管道 "$H" "$S" "$R5"; ck 未转义管道 1
   ckg(){ n=$1; out=$(cd "$base/$n" && sh "$SELF" 2>&1); g=$?; shift; ok=1; for x in "$@"; do printf '%s' "$out" | grep -q "$x" || ok=0; done; if [ "$g" -eq 1 ] && [ "$ok" -eq 1 ]; then echo "[R-004][$n] 通过"; else echo "[R-004][$n] 失败（退出 $g）"; printf '%s\n' "$out"; rc=1; fi; }
   mk 豁免失效 "$H" "$S" "$RX"; stage 豁免失效 evil.sh; ckg 豁免失效 '未登记实验行'
+  # E-009：只改工作区不 git add（作者先跑门禁后暂存的常见顺序），暂存版干净也须报
+  mk 工作区逃逸 "$H" "$S" "$R1"; printf '%s\n' '| E-002 | h | scripts/a.sh | m / 0 | 计数 | p1（跑：主审） | | linux | 进行中 |' >> "$base/工作区逃逸/docs/EXPERIMENTS.md"; ckg 工作区逃逸 '工作区' '列数不足'
   mk 重复改第二行 "$H" "$S" "$R1" "$R1"; printf '%s\n' "$H" "$S" "$R1" "$R2" > "$base/重复改第二行/docs/EXPERIMENTS.md"; git -C "$base/重复改第二行" add docs/EXPERIMENTS.md
   ckg 重复改第二行 '编号重复' '改前预测被修改'
   # 测量前提判据（2026-12-03 新增）：进行中行的"改前预测"须含 基线|起点|跑：|复核人 任一锚点；已测/已放弃豁免
@@ -48,7 +50,7 @@ case "${1:-}" in
   mk 新增行锚环境列 "$H" "$S" "$R1"; printf '%s\n' "$H" "$S" '| E-001 | h | scripts/a.sh | m / 0 | 计数 | p2 | | linux（复核人：主审） | 进行中 | ADR-039 |' > "$base/新增行锚环境列/docs/EXPERIMENTS.md"; git -C "$base/新增行锚环境列" add docs/EXPERIMENTS.md; ckg 新增行锚环境列 '缺测量前提：E-001'
   # 状态列 trim 含全角空格 U+3000："进行中　"不再报状态非法
   mk 全角状态 "$H" "$S" '| E-001 | h | scripts/a.sh | m / 0 | 计数 | p1（跑：主审） | | linux | 进行中　 | ADR-039 |'; ck 全角状态 0 '!'状态非法
-  [ "$rc" -eq 0 ] && echo "[R-004] 18 用例全部通过"
+  [ "$rc" -eq 0 ] && echo "[R-004] 19 用例全部通过"
   exit $rc ;;
 esac
 if [ "${LINT_R004:-}" = off ]; then echo "[R-004] LINT_R004=off，跳过检查（须同日登记 E 行说明原因；不得用 --no-verify）"; exit 0; fi
@@ -58,6 +60,9 @@ trap 'rm -f "$TMPI" "$TMPH" >/dev/null 2>&1 || true' EXIT
 hit=0; SRC=$DOC
 if git rev-parse --git-dir >/dev/null 2>&1 && git cat-file -e ":$DOC" 2>/dev/null; then git show ":$DOC" > "$TMPI" 2>/dev/null && SRC=$TMPI; fi
 [ -f "$SRC" ] || { echo "[R-004] 缺 $DOC"; exit 1; }
+# 暂存版与工作区不同时同时校验工作区（防作者先跑门禁后 git add，检查的是旧版本 —— E-009）
+WORK=""
+if [ -f "$DOC" ] && ! cmp -s "$DOC" "$SRC"; then WORK=$DOC; fi
 # a) 必填＋d) 状态/编号：按表头定位列，不按列位
 # 锚点按行来源分级：先取 git diff HEAD 中以 +|E- 开头的新增行编号集合传入 awk；
 # "本次新增"行锚点必须在"改前预测"列内，HEAD 既有行锚点在整行任意列即放行
@@ -84,6 +89,23 @@ BEGIN{S=sprintf("%c",1);NEW=" " newids " ";nK=split("id hyp chg metric type pred
 END{for(i=1;i<=mx;i++)if(!seen[i])printf("[R-004] E 编号断档：缺 E-%03d\n",i)}
 ' "$SRC")
 [ -n "$out" ] && { printf '%s\n' "$out"; hit=1; }
+# 工作区版本再校验一次（与暂存版不同才跑）；同一条问题只按"工作区"标一次，避免重复刷屏
+if [ -n "$WORK" ]; then
+  outw=$(awk -v newids="$newids" '
+function tr(s){gsub(/　/," ",s);gsub(S,"|",s);gsub(/^[ \t\r]+/,"",s);gsub(/[ \t\r]+$/,"",s);return s}
+function ky(c){if(c~/编号/)return"id";if(c~/根因/)return"hyp";if(c~/改动/)return"chg";if(c~/指标类型/)return"type";if(c~/指标/)return"metric";if(c~/改前预测/)return"pred";if(c~/实测/)return"act";if(c~/环境/)return"env";if(c~/状态/)return"st";if(c~/关联/)return"rel";return""}
+function val(k){return (P[k]>0&&P[k]<=n)?tr(a[P[k]]):""}
+BEGIN{S=sprintf("%c",1);nK=split("id hyp chg metric type pred act env st rel",K," ");split("编号 根因假设 改动(file:line) 指标+基线 指标类型 改前预测 实测 环境 状态 关联",D," ")}
+{ line=$0;gsub("\\\\[|]",S,line);n=split(line,a,"|")
+  if(!hd&&n>=4&&index($0,"编号")){hd=1;hc=n-2;for(k=2;k<n;k++){x=ky(tr(a[k]));if(x!="")P[x]=k};next}
+  if(!hd)next
+  id=tr(a[2]);if(id!~/^E-[0-9][0-9][0-9]$/)next
+  if(n-2<hc){printf("[R-004] %s 列数不足：%d/%d\n",id,n-2,hc);next}
+  st=val("st")
+  for(i=1;i<=nK;i++){k=K[i];if(k=="act"&&st=="进行中")continue;if(val(k)=="")printf("[R-004] %s 缺字段：%s\n",id,D[i])}}
+' "$WORK" 2>/dev/null | sed 's/^\[R-004\]/[R-004][工作区]/')
+  [ -n "$outw" ] && { printf '%s\n' "$outw"; hit=1; }
+fi
 # b) 缺行阻断：scripts/.githooks/workflows 批次禁用"仅表述"；豁免须同行列明路径
 rowmatch(){
   awk -v p="$2" -v ex="$3" '

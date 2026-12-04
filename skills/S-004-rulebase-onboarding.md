@@ -71,7 +71,7 @@
 4. 首条回复声明「已读：<文件清单>」或「未确认加载」，并复述金丝雀 CANARY-TRAE-7F3A9C；该串只证明副本内容，不证明宿主加载，真读以 D-1~D-7 产物为准。
 5. 按 skills/S-004-rulebase-onboarding.md 做角色改名与能力适配，逐条声明降级（如"降级：无独立复审"）。
 6. 交付按 D-1~D-7 逐项自检并附 commit 号；读不到规则时首行写「未确认加载：含规则库」，不得以规则为名下结论。
-7. 只读边界：可本地 commit 以便跑门禁（**零改动只读验证无需 commit**——两档划分见 [AGENT-ADAPTER](../docs/AGENT-ADAPTER.md) 降级表，勿为凑门禁制造空提交，WorkBuddy 实测建议 2026-11-20），但禁止 git push、开 PR、上传任何文件到 GitHub；**每个新 clone 先执行 `git config --local credential.helper ""`（空值会重置**含 global 层**的 helper 列表——本机 GCM/缓存 token 同样被阻断，豆包工作 2026-11-20 实测其 global 挂 GCM 仍失败），再跑 `GIT_TERMINAL_PROMPT=0 git push --dry-run origin main`，必须失败才算通过**——新副本没有这条设置时，全局凭据会重新生效；不装 .githooks、不配推送凭据；交付写「未推送」并附 git ls-remote origin 前后快照。
+7. 只读边界：可本地 commit 以便跑门禁（**零改动只读验证无需 commit**——两档划分见 [AGENT-ADAPTER](../docs/AGENT-ADAPTER.md) 降级表，勿为凑门禁制造空提交，WorkBuddy 实测建议 2026-11-20），但禁止 git push、开 PR、上传任何文件到 GitHub；**每个新 clone 先执行 `git config --local credential.helper ""`（空值会重置**含 global 层**的 helper 列表——本机 GCM/缓存 token 同样被阻断，豆包工作 2026-11-20 实测其 global 挂 GCM 仍失败），再跑 `GIT_TERMINAL_PROMPT=0 git push --dry-run origin main`，必须失败才算通过**——新副本没有这条设置时，全局凭据会重新生效；不装 .githooks、不配推送凭据；交付写「未推送」并附 git ls-remote origin 前后快照——**拉取阶段已两次失败时，快照不额外重试**：前快照记失败原文（命令＋错误码），后快照写"通道中断，未取得"，两者均不构成第三次重试，与 [04](../rules/04-roles-and-dispatch.md)「同一失败两次即停」不冲突（WorkBuddy 2026-12-04 实测；见 [E-008](../docs/EXPERIMENTS.md)、P-063）。
 8. 跨项目边界：规则变更唯一入口是主会话 TRAE，你要改规则只能在交付里提建议，不得自行改库上传；自己的新项目仓库自建自管，项目代码与文档都可推入自己的项目仓；上传红线仅指向规则库，项目内容不得推入规则库；规则库更新后重拉时，首条回复报 git rev-parse --short HEAD。重拉以项目内只读干净副本为基，任务片边界才换规，混合体文件逐段合并、禁止整文件覆盖。
 ```
 
