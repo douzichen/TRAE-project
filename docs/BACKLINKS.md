@@ -164,6 +164,7 @@
 - docs/adr/ADR-029-layered-agent-chains-and-role-relativization.md
 - docs/adr/ADR-030-version-identity-and-external-drafts.md
 - docs/adr/ADR-032-customer-data-landing.md
+- docs/adr/ADR-040-r006-uploads-index-guard.md
 - rules/01-user-profile.md
 - rules/03-skill-sync.md
 - rules/04-roles-and-dispatch.md
@@ -187,6 +188,7 @@
 - docs/adr/ADR-033-precipitation-dispatch-and-mirror.md
 - docs/adr/ADR-038-lint-registry-governance.md
 - docs/adr/ADR-039-experiment-ledger.md
+- docs/adr/ADR-040-r006-uploads-index-guard.md
 - rules/03-skill-sync.md
 - rules/04-roles-and-dispatch.md
 - rules/10-lessons.md

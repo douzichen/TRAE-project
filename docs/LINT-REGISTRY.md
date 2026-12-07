@@ -33,6 +33,7 @@
 | R-003 | error | ADR 编号连续且全部登记 INDEX | `docs/adr/ADR-*.md` 编号断档或未登记 `INDEX.md` 即报 | rules/06、夜间七查 | 本次 `--self-test`（含 ADR-0010、ADR-001.md.bak）＋全仓实跑通过 |
 | R-004 | warn | 实验台账必填与预测不可改 | `docs/EXPERIMENTS.md` 按表头定位列：9 字段非空（进行中可空"实测"）、状态枚举、编号连续且不重复、重复编号同样比对预测；"进行中"行的改前预测须含 基线/起点/跑：/复核人 任一锚点（缺则报"缺测量前提"，已测/已放弃豁免，2026-12-03 新增）；改 `scripts/` 等目录须同批暂存并在同行"改动"列出路径；"仅表述"仅在批次不含 `scripts/`、`.githooks/`、`workflows/` 时对同行列明路径生效；HEAD 已存在的"改前预测"不可改 | ADR-039、P-058 | 未达：自测曾因 `ds=0` 短路，Git Bash 未测 |
 | R-005 | warn | 提交信息数字声称对账 | HEAD 提交信息全文中 `NNN/NNN`（各至少 2 位）样式声称，须见于 HEAD 树内容（`git grep -F`）或该提交补丁内容（`git show --format=`）至少一处；任一未见即报 `声称无实证`；只查 HEAD 一笔，宁漏报不误报 | 2026-12-03 新增、主审待过 | `--self-test` 7 用例（临时仓 fixture，含补丁/树内两路）；全仓实跑观察中（warn） |
+| R-006 | error | 暂存区不得含 .uploads/ 或 uploads/ 路径 | `git diff --cached` 中任一路径命中 `.uploads/` 或 `uploads/` 前缀（含任意层级）即报；只查索引，未跟踪文件不拦 | P-046、P-066、ADR-040 | 本次 `--self-test` 6 用例（根级 .uploads/、根级 uploads/、嵌套 x/.uploads/、反例 docs/uploads-guide.md、反例 skills/、反例仅未跟踪）全绿＋全仓实跑通过 |
 
 **R-004 晋升 `error` 的三个条件**（缺一不可，由主审复核）：① `--self-test` ≥7 例全过；② Linux 与 Windows Git Bash 双平台实跑通过；③ 连续 10 次全仓实跑 0 误报。当前仅满足①。
 
