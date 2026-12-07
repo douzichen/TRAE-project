@@ -75,6 +75,7 @@
 8. **离线通道（bundle）**：443 与 22 均不可达且不得用代理时，**不配密钥、不改 remote、不改 config**——由主会话 `git bundle create <file> --all`，受阻侧依次执行：`git bundle verify` → `git fetch <file> main:refs/remotes/bundle/main` → 核验全程用 `git show bundle/main:<path>` 只读读 → 需跑门禁则 `git archive bundle/main | tar -x -C <临时目录>` 在副本跑，跑完清理（Codex 2026-12-04 实测六项＋门禁全过；见 [E-010](../docs/EXPERIMENTS.md)、P-064）。确认工作区无改动后才可 `git merge --ff-only refs/remotes/bundle/main` 快进；**脏树上禁止 ff**，不 stash、不 reset。
 9. 跨项目边界：规则变更唯一入口是主会话 TRAE，你要改规则只能在交付里提建议，不得自行改库上传；自己的新项目仓库自建自管，项目代码与文档都可推入自己的项目仓；上传红线仅指向规则库，项目内容不得推入规则库；规则库更新后重拉时，首条回复报 git rev-parse --short HEAD。重拉以项目内只读干净副本为基，任务片边界才换规，混合体文件逐段合并、禁止整文件覆盖。
 10. **门禁与草稿一律在副本或仓库外**：`link_check.sh` 会写 `docs/BACKLINKS.md` 并 `git add`，`pull` 也只应作为唯一授权的仓库写动作——**跑门禁前先 `git archive HEAD | tar -x -C <临时目录>` 到副本执行**，草稿/交接笔记不得写入仓库（根目录散落文件即属违规）。实证：WorkBuddy 2026-12-04 副本跑门禁零写入（正例）；Codex 同日在原仓跑 link_check 并遗留暂存 `handoff.md`（反例，见 E-011）。
+11. **钩子链是否生效，必须报一句结论**：`git config --get core.hooksPath` 无输出即表示本机 `.githooks` 全部不生效（条款存在≠执行）。此时须在交付写明"本机钩子链未生效，已手工等效执行：secrets_scan / md_check / link_check / context_budget"，并**不自行设置**（只读边界）；设置由用户在本地执行 `git config core.hooksPath .githooks`。实证：DSH/Qoder/Codex/WorkBuddy 四台设备实测均为未设，主会话沙箱为 `.githooks`（2026-12-07 核实）。
 ```
 
 ## 来源与相关分册

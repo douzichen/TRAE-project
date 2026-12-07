@@ -18,6 +18,8 @@
 | E-010 | 443/22 均不可达且禁代理时，S-004 只有在线 pull 一条通道，Agent 只能停工等网络（Codex 2026-12-04 实测两协议全失败） | skills/S-004-rulebase-onboarding.md | 受阻设备可用同步通道数 / 基线：0（Codex 机 HTTPS 与 SSH 均失败） | 计数 | 改后 30 天内 ≥1 台受阻设备经 bundle 通道完成同步且 6 项核验全过；通道本身零配置改动（不改 origin/config/known_hosts）；脏树上禁 ff（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-064、E-008 |
 | E-011 | 只读 Agent 的"零写入"未覆盖门禁与草稿：link_check 原地跑会改 BACKLINKS，Codex 还在根目录留了暂存 handoff.md，最终阻塞 ff 合并 | skills/S-004-rulebase-onboarding.md;docs/EXPERIMENTS.md | 只读 Agent 交付中"仓库零写入"不成立的次数 / 基线：2（WorkBuddy 上轮原仓风险、Codex handoff.md 实际发生） | 计数 | 改后 30 天内零写入类违规 0 次；所有 Agent 门禁在副本跑且报告标注副本路径；S-004 编号连续无重复（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-063、P-064、E-010 |
 
+| E-012 | 复盘只定义了"执行"，未定义"产物落库终点"：12-04~12-07 四天复盘均在会话侧完成，仓库零台账行、零提交，缺口检测三日（P-065） | schedules/daily-retro.md;skills/S-004-rulebase-onboarding.md;docs/handoff/RETRO-LOG.md | retro_pending_check 缺口天数 / 基线：3（12-04/05/06） | 计数 | 改后 14 天内 `retro_pending_check.sh` 缺口恒为 0；零提交日 RETRO 行 100% 存在；会话分享链接不再被当作交付（跑：主审，起点 2026-12-07） | | Linux 沙箱（本行与改动同批提交，预测对后续 14 天验证） | 进行中 | P-065、E-011、ADR-035 |
+
 - ① 预测一经提交不可改（只可补实测、改状态）。
 - ② 放弃原因只写本表。
 - ③ 2026-12-01 前不回填。
