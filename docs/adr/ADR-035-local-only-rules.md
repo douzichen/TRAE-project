@@ -69,3 +69,13 @@
 - 衔接分册：[rules/03 技能同步](../../rules/03-skill-sync.md)、[rules/06 问题与决策质量](../../rules/06-quality.md)
 - 落点文件：[scripts/local_rules_install.sh](../../scripts/local_rules_install.sh)、[scripts/local_rules_check.sh](../../scripts/local_rules_check.sh)、`.git/info/exclude`
 - 不入库载体：`.local-rules/IRON-0002-per-feature-test-items.md`、`.local-rules/ENTRY-IRON-0002.md`、`.local-rules/L-INDEX.md`（仅本机可见）
+
+## 增补（2026-12-07）：单向防外泄不够，须防误删——冷备规则
+
+- 触发：迁移落地后发现 `.local-rules/` 被 `.git/info/exclude` 排除，因此 `git clean -fdx` 会连同**唯一可编辑件**一起删除；原 ADR 只考虑了"误推外泄"，未考虑"误删归零"。
+- 决定：正文须另存一份**离线冷备**，且冷备为**只读**——不设可编辑位、不参与校验、改动只回真源后重做冷备。
+  - 冷备位置在仓库外（如 `E:\` 归档盘），与仓库不同卷（避免清理脚本误伤）。
+  - 冷备旁放 `COLD-BACKUP.txt`：记录源相对路径、字节数、sha256、备份时间、恢复方法。
+  - 恢复判据：冷备 sha256 ＝ 入口登记值；不等即视为冷备失效，须重做而非"以冷备为准"。
+- 不改的：可编辑位置仍唯一（真源＝`.local-rules/`），冷备不是第二真源，禁止在冷备上直接改。
+- 关联：P-066（部署件）、P-067（误删风险）
