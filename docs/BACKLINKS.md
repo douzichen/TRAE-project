@@ -58,6 +58,7 @@
 - docs/adr/ADR-033-precipitation-dispatch-and-mirror.md
 - docs/adr/ADR-035-local-only-rules.md
 - rules/09-precipitation.md
+- skills/S-008-monthly-gl-to-draft.md
 
 ## 04-roles-and-dispatch.md
 
@@ -88,6 +89,7 @@
 - rules/14-project-bootstrap.md
 - skills/S-001-subagent-dispatch.md
 - skills/S-004-rulebase-onboarding.md
+- skills/S-008-monthly-gl-to-draft.md
 
 ## 05-requirement-review.md
 
@@ -171,6 +173,7 @@
 - rules/13-concurrency-and-lifecycle.md
 - rules/14-project-bootstrap.md
 - skills/S-003-requirements-intake.md
+- skills/S-008-monthly-gl-to-draft.md
 
 ## 09-precipitation.md
 
