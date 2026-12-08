@@ -54,9 +54,11 @@
 
 - AGENTS.md
 - docs/CONFLICT-MATRIX.md
+- docs/SYNC-AUTOMATION.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-033-precipitation-dispatch-and-mirror.md
 - docs/adr/ADR-035-local-only-rules.md
+- docs/adr/ADR-042-sync-automation.md
 - rules/09-precipitation.md
 - skills/S-008-monthly-gl-to-draft.md
 
@@ -191,6 +193,7 @@
 - docs/adr/ADR-039-experiment-ledger.md
 - docs/adr/ADR-040-r006-uploads-index-guard.md
 - docs/adr/ADR-041-qa-ledger.md
+- docs/adr/ADR-042-sync-automation.md
 - rules/03-skill-sync.md
 - rules/04-roles-and-dispatch.md
 - rules/10-lessons.md

@@ -26,3 +26,4 @@
 - 上级总纲：[AGENTS.md](../AGENTS.md)
 - 参见：[09 经验沉淀](09-precipitation.md)
 - 参见：[08 对齐与版本管理](08-alignment-and-versioning.md)
+- **每日只读预取**：`scripts/prefetch.sh` 由系统计划任务每日执行（只 `git fetch`，不合并、不动工作区、零 token），日志在 `.git/prefetch.log`；**禁止**把定时任务做成 Agent 会话——无人值守时冲突与报错无人处置（[ADR-042](../docs/adr/ADR-042-sync-automation.md)、[SYNC-AUTOMATION](../docs/SYNC-AUTOMATION.md)）。开工口令一句见该文档。

@@ -48,6 +48,7 @@
 | [ADR-039](ADR-039-experiment-ledger.md) | 实验台账（可验证改进）与 R-004 机械校验 | 2026-12-01 | 已接受（首期 warn） |
 | [ADR-040](ADR-040-r006-uploads-index-guard.md) | R-006 暂存区上传目录拦截（.uploads/ 与 uploads/） | 2026-12-07 | 已接受（error） |
 | [ADR-041](ADR-041-qa-ledger.md) | 问答台账：用户回答即沉淀，避免重复提问 | 2026-12-08 | 已接受 |
+| [ADR-042](ADR-042-sync-automation.md) | 同步自动化：只读预取（L1）＋开工口令（L2），否决 Agent 定时任务 | 2026-12-08 | 已接受 |
 
 ## 何时必须写 ADR
 

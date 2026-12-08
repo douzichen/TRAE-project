@@ -1,0 +1,70 @@
+# 同步自动化：只读预取（L1）＋ 开工口令（L2）
+
+> 决策依据：[ADR-042](adr/ADR-042-sync-automation.md)。核心判断：**同步的可靠性取决于"开工时可知且可控"，不取决于"凌晨是否有人跑"。**
+
+## 为什么不做"每天凌晨跑 Agent"
+
+| 问题 | 后果 |
+| --- | --- |
+| 无人值守出错无人处置 | 凌晨 `pull` 撞冲突、钩子报错、路径失效都需要人决定；Agent 会卡住或自行猜方案，两者都危险 |
+| 静默失败 | 定时任务最典型的故障是"跑了但没成"却没人看日志（[P-065](../PITFALLS.md) 同族） |
+| 身份越界 | 外部 Agent 是只读角色（[rules/03](../rules/03-skill-sync.md)），让它们自动写规则＝多源分叉 |
+| 成本错配 | 规则库多数日子零变更，每次却要完整启动一个会话（系统提示＋工具加载＋文档读取） |
+
+## L1：只读预取（零 token，可失败）
+
+脚本：[scripts/prefetch.sh](../scripts/prefetch.sh)。**只做 `git fetch`**，不 pull、不合并、不动工作区、不需要凭据。
+
+```sh
+sh scripts/prefetch.sh            # 预取本仓库
+sh scripts/prefetch.sh /path/repo # 预取指定仓库
+```
+
+日志写在 `.git/prefetch.log`（在 git 目录内，不进工作区、不会被提交）：
+
+```
+2026-12-08 01:00:02 OK HEAD=566c7a6 ahead=0 behind=1 origin/main=xxxxxxx
+2026-12-08 01:00:05 FAIL fetch 失败 HEAD=566c7a6（引用未更新，仓库状态未变）
+```
+
+### 注册为每日 01:00（Windows，管理员 PowerShell 执行一次）
+
+```powershell
+schtasks /Create /TN "TRAE-prefetch" /SC DAILY /ST 01:00 /F `
+  /TR "powershell -NoProfile -ExecutionPolicy Bypass -Command \"cd D:\TRAE-project; sh scripts/prefetch.sh\""
+```
+
+> 本机若无 `sh`，改用 Git 自带：`& 'E:\Git\bin\sh.exe' scripts/prefetch.sh`。
+> 查看结果：`schtasks /Query /TN "TRAE-prefetch" /V /FO LIST`；日志见 `D:\TRAE-project\.git\prefetch.log`。
+
+### 注册为每日 01:00（Linux / macOS）
+
+```
+0 1 * * * cd /path/to/TRAE-project && sh scripts/prefetch.sh >/dev/null 2>&1
+```
+
+**失败处理**：预取失败不需要立刻处理，下次开工 `session_start_check` 会显示引用未更新的风险（本地视角落后数可能偏小）。连续 3 天 FAIL 时检查网络或凭据——但注意本脚本用 HTTPS 公开地址，通常不涉及凭据。
+
+## L2：开工口令（替代每次转发长提示词）
+
+规则改一次，所有设备生效——因为它们读的是同一份仓库文件，不是各自手里的提示词。
+
+**设备开工口令（一句话，粘贴即用）**
+
+```
+按 S-004 开工：先 pull --ff-only 到最新并报前后 commit 与 ahead/behind，
+再按 docs/QA-LEDGER.md 查历史口径（命中就不再问我），发现版本或口径差异先报我再动手。
+```
+
+**主会话派发口令（一句话）**
+
+```
+派发：基线取 git ls-remote origin main 实测；按 S-004 执行，只读，报告含前后 commit 与门禁输出。
+```
+
+## 边界（不得越过）
+
+- 预取**只更新引用**，任何合并动作（pull / merge / reset）必须由人或会话内 Agent 在有上下文时执行；
+- 预取脚本**不得**加入 `pull`、`checkout`、`clean` 等改变工作区的命令；
+- 定时任务**不得**以 Agent 形式运行（无会话 = 无判断，出错无人处置）；
+- 预取失败**不得**静默重试超过 1 次（连续失败即留日志等人工判断）。
