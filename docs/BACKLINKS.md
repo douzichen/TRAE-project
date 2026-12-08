@@ -182,6 +182,7 @@
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
 - docs/LINT-REGISTRY.md
+- docs/QA-LEDGER.md
 - docs/adr/ADR-020-skill-metadata-spec.md
 - docs/adr/ADR-026-nine-item-rulings-deadline-desensitization.md
 - docs/adr/ADR-030-version-identity-and-external-drafts.md
@@ -189,6 +190,7 @@
 - docs/adr/ADR-038-lint-registry-governance.md
 - docs/adr/ADR-039-experiment-ledger.md
 - docs/adr/ADR-040-r006-uploads-index-guard.md
+- docs/adr/ADR-041-qa-ledger.md
 - rules/03-skill-sync.md
 - rules/04-roles-and-dispatch.md
 - rules/10-lessons.md

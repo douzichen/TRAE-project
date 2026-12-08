@@ -7,6 +7,7 @@
 
 | 你要写的内容 | 落到 |
 | --- | --- |
+| 向用户问过的口径与回答（避免重复提问） | [09](rules/09-precipitation.md)＋[QA-LEDGER](docs/QA-LEDGER.md) |
 | 用户身份、职业边界、沟通偏好 | [01](rules/01-user-profile.md) |
 | 收到指令后的行为（复述、边界确认、交付格式） | [02](rules/02-intake-and-dod.md) |
 | 交付反馈清单与 D-1~D-7 细则、逐功能点测试覆盖 | [15](rules/15-delivery-dod.md)、[16](rules/16-feature-test-coverage.md) |

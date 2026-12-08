@@ -47,6 +47,7 @@
 | [ADR-038](ADR-038-lint-registry-governance.md) | 建立可执行规则（lint）注册表与沉淀治理 | 2026-12-01 | 已接受 |
 | [ADR-039](ADR-039-experiment-ledger.md) | 实验台账（可验证改进）与 R-004 机械校验 | 2026-12-01 | 已接受（首期 warn） |
 | [ADR-040](ADR-040-r006-uploads-index-guard.md) | R-006 暂存区上传目录拦截（.uploads/ 与 uploads/） | 2026-12-07 | 已接受（error） |
+| [ADR-041](ADR-041-qa-ledger.md) | 问答台账：用户回答即沉淀，避免重复提问 | 2026-12-08 | 已接受 |
 
 ## 何时必须写 ADR
 

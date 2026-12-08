@@ -24,6 +24,8 @@
 
 | E-014 | 客户材料经上传通道落到仓库工作区 `.uploads/`（50 文件 6.0M，含企业实名），`.gitignore` 只挡自动加入、`git add -f` 绕过；R-002 只看未跟踪，对已暂存完全无感（检测盲区） | scripts/lint/R-006-uploads-index-guard.sh;scripts/lint/registry.conf;docs/LINT-REGISTRY.md;docs/adr/ADR-040-r006-uploads-index-guard.md;docs/adr/INDEX.md;.githooks/pre-commit | 客户材料误入库次数 / 基线：0（2026-12-07 一次险些入库，已移出） | 计数 | 上线 60 天内 R-006 命中 ≥1 次（证明在被 `-f` 强加时真能拦）；同期误报 0 次（跑：主审，起点 2026-12-07，证据＝pre-commit 输出） | | Linux 沙箱（自测 6 例全绿、全仓实跑 0 命中；本行与改动同批提交） | 进行中 | ADR-040、P-046、P-066 |
 
+| E-015 | 用户回答过的口径散落在各轮对话里，换设备/换会话即失效，同一问题反复问（12-04~12-07 六设备同步中，门禁落点、bundle 去向、是否追平、副本路径四类各被重问多次） | rules/09-precipitation.md;docs/QA-LEDGER.md;docs/adr/ADR-041-qa-ledger.md;AGENTS.md | 同一问题被重复提问次数 / 基线：≥4 次（上列四类各≥1） | 计数 | 首个 30 天窗口内，同一问题重复提问 0 次（跑：主审，起点 2026-12-08，证据＝QA-LEDGER 被引用记录与提问原文比对） | | Linux 沙箱（建表即回填 5 条，非空表） | 进行中 | ADR-041、Q-001~Q-005 |
+
 - ① 预测一经提交不可改（只可补实测、改状态）。
 - ② 放弃原因只写本表。
 - ③ 2026-12-01 前不回填。
