@@ -30,3 +30,5 @@
 
 ## 新鲜度核对
 - 读者执行 `git log -1 --format='%h %s' -- docs/handoff/CURRENT.md` 与本文件核对，不一致以 git log 为准（P-018）。
+
+> ITLT095 双克隆拓扑：主用＝`C:\Users\ITLT095\TRAE-project`（同步对象）；`D:\TRAE-project` 为次级克隆，非同步对象（2026-12-08 Codex 实测，见 Q-006 延伸）。

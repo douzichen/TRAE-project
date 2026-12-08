@@ -776,3 +776,13 @@
 - 证据：2026-12-08 ITLT095 冷启动实测（pull 到 661545b 后运行该脚本，三处解析错误原文）。
 - 关联：P-068、P-073、E-018、setup_prefetch_task.ps1
 - 状态：已落实（脚本改为纯 ASCII）
+
+### P-075：WSL 跑仓库门禁时无 autocrlf，CRLF 工作树被当成全文件改动，md_check 报「未同步」
+- 日期：2026-12-08
+- 现象：同一份克隆，Windows 侧 `git diff --quiet -- skills workflows` exit 0；WSL（Linux git）侧 13 个文件显示 454/454 全改，`md_check` 直接 exit 1 并打 `[SYNC] skills/workflows 存在未提交改动，视为未同步`。`git ls-files --eol -- skills workflows` 显示 `i/lf w/crlf`。
+- 根因：`core.autocrlf` 是**每套 git 安装**的本地配置（Windows 默认 `true`，WSL 默认未设）。同一工作树被两套 git 读，索引一致但工作区行尾判定不同，于是 Linux git 把全部 CRLF 文件判为已改动。
+- 影响：在 WSL 副本跑门禁会把"换行差异"误报成"未同步"或"克隆不干净"。若此时据报错去 `reset`/`stash`，就会真的破坏工作树——**假阳性一旦被当理由，就会造成真损失**。
+- 防复发机制：① 见到 `[SYNC]` 且本机是跨系统环境（WSL/容器挂载 Windows 目录）时，先跑 `git ls-files --eol`，`i/lf w/crlf` 即换行假阳性；② 交叉验证：在原生 Windows 侧跑同一条 `git diff --quiet -- skills workflows`，为 0 即可判定假阳性；③ 更稳的做法是根本不跨系统共享工作树——用 `git archive HEAD | tar -x -C <临时目录>` 在目标系统内重建；④ **无论真假，都不得据此 reset/stash**，只能报。
+- 证据：2026-12-08 Codex（ITLT095）WSL 门禁实测：G1 `md_check` exit 1 原文、`ls-files --eol` 输出、Windows 侧 `git diff --quiet` exit 0；同轮 G2~G7 在 WSL 下全部 exit 0。
+- 关联：S-004 第 10 条（门禁在副本跑）、P-074、E-011
+- 状态：已落实（判据与交叉验证写入本节）
