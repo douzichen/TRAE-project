@@ -107,3 +107,4 @@
 | 2026-12-08 | 修 prefetch.sh 失败证据缺失＋登记 P-068 | 12 门禁 | - |
 | 2026-12-08 | prefetch 日志改纯 ASCII＋加单次重试（Connection was reset 实测） | 12 门禁 | - |
 | 2026-12-08 | 记录 TUN 模式下配 http.proxy 导致双层代理失败（实测撤掉即通） | 12 门禁 | - |
+| 2026-12-08 | 新增 setup_prefetch_task.ps1 一键注册（定位 sh、包装、注册、试跑、看日志判 PASS） | 12 门禁 | - |

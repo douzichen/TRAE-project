@@ -86,6 +86,22 @@ echo $env:HTTP_PROXY                      # 空 = 环境变量未设
 
 `sh` 按 UTF-8 写中文、`Get-Content` 按 GBK 读，必然乱码（实测「FAIL fetch 失除了」）。故日志行只用 ASCII 字段：`OK` / `RETRY-OK` / `FAIL ... err=`。中文提示只出现在控制台输出，不入日志。
 
+### 其他设备：一键注册（推荐，别手敲）
+
+每台 Windows 设备只需两条命令（管理员 PowerShell）：
+
+```powershell
+cd D:\TRAE-project          # 换成该机仓库路径
+git pull --ff-only           # 必须先拉到含本脚本的版本
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup_prefetch_task.ps1
+```
+
+脚本自动完成：定位 `sh.exe`（跟随 git 安装位置）→ 生成包装脚本 → 注册每日 01:00 任务 → 试跑 → **读日志末行判定 PASS/FAIL**。
+
+参数可覆盖：`-Repo D:\TRAE-project -At 02:30 -TaskName TRAE-prefetch`。
+
+输出 `[SETUP] PASS` 即完成；`[SETUP] FAIL: ...` 会带原因（日志未生成／末行非 OK／schtasks 失败）。
+
 ### 注册为每日 01:00（Linux / macOS）
 
 ```
