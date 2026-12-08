@@ -746,3 +746,13 @@
 - 证据：Qoder 2026-12-08 报告（rc=1、`fatal: cannot change to ... 中文名`、失败用例清单、默认跑 error/warn 均 0）；`scripts/lint_runner.sh` 第 66–77 行探针。
 - 关联：ADR-038、P-060、R-001/R-004/R-005
 - 状态：已落实（探针）＋ 部分未做（ASCII 化）
+
+### P-072：TCP 全通但所有 HTTPS 都握不上手＝本机 TLS 后端故障，不是网络封锁
+- 日期：2026-12-08
+- 现象：DSH 机两轮诊断均为 `curl: (35) schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS`，**含 `https://www.baidu.com`**；而同一轮 `Test-NetConnection` 对 `57.155.223.240:443`、`20.247.166.64:443`、`140.82.112.3:443` 全部 `TcpTestSucceeded=True`；`git ls-remote` 复现同一错误（exit 128）。
+- 根因：失败点在 **TLS 握手**而非 TCP 连接：curl 与 git（`http.sslBackend=schannel`）共用 Windows schannel，其客户端凭据链失效，导致**任何** https 站点都握不上手。与 P-069「解析 IP 段被拦」的关键差别是：那里 TCP 不通，这里 TCP 全通。
+- 影响：若只测 `github.com`，会误判为封锁/断网；若照「不要配代理」的口径处理，就永远修不好——因为要改的是 TLS 后端，不是路由。
+- 防复发机制：① 判据补一条——**对照组（百度）也 TLS 失败 ⇒ 定级为本机 TLS 故障（D'），既不是 B 也不是 C**；② 修法：`git config --global http.sslBackend openssl` 让 git 走 OpenSSL 自带证书链，绕过 schannel（可回滚：`--unset http.sslBackend`）；③ 诊断探针改用 `git ls-remote origin main` 而非 curl，因为 git 才是真正干活的客户端。
+- 证据：2026-12-08 DSH 两轮诊断（间隔 ≥60s，均失败）；同机另一副本用 OpenSSL 后端可正常拉取（Qoder 成功至 0be518a）。
+- 关联：P-069、ADR-042、SYNC-AUTOMATION.md
+- 状态：已落实（判据＋修法写入本节）
