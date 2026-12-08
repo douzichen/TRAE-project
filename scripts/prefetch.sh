@@ -30,9 +30,12 @@ LOG="$GIT_DIR/prefetch.log"
 TS=$(date '+%Y-%m-%d %H:%M:%S')
 HEAD_SHORT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 
-if ! git fetch origin --quiet 2>/dev/null; then
-  printf '%s FAIL fetch 失败 HEAD=%s（引用未更新，仓库状态未变）\n' "$TS" "$HEAD_SHORT" >> "$LOG"
-  echo "[PREFETCH] fetch 失败，已记日志：$LOG"
+# 失败必须留证据：把 git 的 stderr 前两行写进日志（2026-12-08 教训，P-068）
+if ! ERR=$(git fetch origin --quiet 2>&1); then
+  ERR1=$(printf '%s' "$ERR" | head -2 | tr '\n' ' ')
+  printf '%s FAIL fetch 失败 HEAD=%s 原因=%s\n' "$TS" "$HEAD_SHORT" "$ERR1" >> "$LOG"
+  echo "[PREFETCH] fetch 失败：$ERR1"
+  echo "[PREFETCH] 已记日志：$LOG"
   exit 1
 fi
 
