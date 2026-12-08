@@ -756,3 +756,13 @@
 - 证据：2026-12-08 DSH 两轮诊断（间隔 ≥60s，均失败）；同机另一副本用 OpenSSL 后端可正常拉取（Qoder 成功至 0be518a）。
 - 关联：P-069、ADR-042、SYNC-AUTOMATION.md
 - 状态：已落实（判据＋修法写入本节）
+
+### P-073：PowerShell 5.1 下 `git config` 写空值会被吞或写成脏值，安全动作静默失效
+- 日期：2026-12-08
+- 现象：新 clone 执行 `git config --local credential.helper ""` 三次才成功——① 空字符串被 PowerShell 5 吞掉，实际执行成"读取"，退出码 1，`.git/config` 未写入；② 改用 `--%` 停止解析符后，同行尾部的命令被一起当参数传入，写进 `helper = ";"`；③ 单条 `git --% config --local --replace-all credential.helper ""` 才写成空值。
+- 根因：PowerShell 5.1 在参数绑定时丢弃空字符串；`--%` 之后整行原样传给原生程序，故不能在同一行拼接后续命令。**命令返回 0 不代表配置已写**——这是"以为做了、其实没做"的典型面。
+- 影响：S-004 要求每个新 clone 先阻断凭据（防误推）。若这一步静默失效，Agent 会带着全局 GCM 凭据继续作业，且报告里写"已阻断"——比不写更危险，因为它让审计失效。
+- 防复发机制：① Windows 写法固定为 `git --% config --local --replace-all credential.helper ""`，或直接在 Git Bash 执行；② **写完必须回读**：`git config --local --get-all credential.helper` 输出空行、`.git/config` 含 `helper = `；③ 出现 `helper = ;` 等脏值先 `--unset-all` 再重设；④ 终判据仍是 `GIT_TERMINAL_PROMPT=0 git push --dry-run origin main` **必须失败**（实测 exit 128）。
+- 证据：2026-12-08 ITLT095 冷启动交付（三次执行的原退出码与 `.git/config` 第 14~15 行原文；dry-run 报 `could not read Username ... terminal prompts disabled`，exit 128）。
+- 关联：S-004 第 8 条、Q-007、E-017、P-060
+- 状态：已落实（写入口径与回读验证写入 S-004）
