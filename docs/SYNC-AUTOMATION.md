@@ -82,6 +82,18 @@ echo $env:HTTP_PROXY                      # 空 = 环境变量未设
 
 **处置**：`git config --global --get http.proxy` 为空就不要配；已配过的用 `--unset` 撤掉。代理判断用 `curl.exe -I https://github.com -m 20` 直连测，通了就别动。
 
+### 拉不通先分层：TCP 通但全站 TLS 失败＝本机 TLS 后端故障
+
+实测（2026-12-08 DSH）：`Test-NetConnection` 对多个 GitHub IP 的 443 全部 `TcpTestSucceeded=True`，但 `curl` 与 `git` 对**包括百度在内**的所有 https 均报 `schannel: SEC_E_NO_CREDENTIALS`。这不是封锁、不是 P-069 的 IP 段被拦，而是 Windows schannel 客户端凭据链失效。
+
+```
+判据：TCP 通 ＋ 百度 https 也失败 ⇒ 本机 TLS 后端故障（P-072）
+修法：git config --global http.sslBackend openssl   （可 --unset 回滚；属 TLS 实现选择，非凭据）
+验证：git ls-remote origin main                     （改后立即返回 sha）
+```
+
+**探针优先用 `git ls-remote`，不要用 curl**——干活的客户端才是真判据，两者 TLS 后端可能不同。
+
 ### 日志一律 ASCII
 
 `sh` 按 UTF-8 写中文、`Get-Content` 按 GBK 读，必然乱码（实测「FAIL fetch 失除了」）。故日志行只用 ASCII 字段：`OK` / `RETRY-OK` / `FAIL ... err=`。中文提示只出现在控制台输出，不入日志。
