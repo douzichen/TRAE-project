@@ -74,6 +74,14 @@ echo $env:HTTP_PROXY                      # 空 = 环境变量未设
 
 若公司或本机有代理（如 `127.0.0.1:7890`），配一次即可：`git config --global http.proxy http://127.0.0.1:7890`。
 
+### 不要为 git 单独配 http.proxy（TUN 模式下会双层代理）
+
+实测（2026-12-08，Windows + Clash）：7890 端口由 `clash` 监听，但给 git 配 `http.proxy=http://127.0.0.1:7890` 后报 `Proxy CONNECT aborted` 全量失败；`git config --unset http.proxy` 后直连即刻成功。
+
+原因：Clash 在 TUN / 系统代理模式下已在网络层接管流量，git 再指一次代理等于套两层，隧道被断开。
+
+**处置**：`git config --global --get http.proxy` 为空就不要配；已配过的用 `--unset` 撤掉。代理判断用 `curl.exe -I https://github.com -m 20` 直连测，通了就别动。
+
 ### 日志一律 ASCII
 
 `sh` 按 UTF-8 写中文、`Get-Content` 按 GBK 读，必然乱码（实测「FAIL fetch 失除了」）。故日志行只用 ASCII 字段：`OK` / `RETRY-OK` / `FAIL ... err=`。中文提示只出现在控制台输出，不入日志。
