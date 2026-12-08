@@ -86,6 +86,46 @@ echo $env:HTTP_PROXY                      # 空 = 环境变量未设
 
 `sh` 按 UTF-8 写中文、`Get-Content` 按 GBK 读，必然乱码（实测「FAIL fetch 失除了」）。故日志行只用 ASCII 字段：`OK` / `RETRY-OK` / `FAIL ... err=`。中文提示只出现在控制台输出，不入日志。
 
+### 拉不动时的诊断顺序（2026-12-08 四台设备实测）
+
+四台设备同日全部 `pull` 失败，报错各不相同（`Connection was reset` / `schannel: server closed abruptly` / `Could not connect to server`），但根因同一类：**到 github.com 的链路抖动或 DNS 指到不可达 IP**。
+
+按顺序查，别乱试：
+
+```powershell
+curl.exe -I https://github.com -m 20                      # ① 直连是否通
+nslookup github.com                                       # ② 解析到什么 IP
+Test-NetConnection 140.82.112.3 -Port 443                 # ③ GitHub 自有段是否可达
+git config --global --get http.lowspeedtime                # ④ 是否被设成超大值（放大器）
+```
+
+实测一组对照：`github.com` 解析到 `20.247.166.64`（443 不通），而 `140.82.112.3`、`140.82.113.3` 可达——说明是解析到的 IP 段被拦，不是全网断。
+
+**处置优先级**：
+
+1. 调代理客户端的 TUN 规则覆盖该 IP 段（正解，但需在代理侧改）；
+2. 临时 hosts 指向可达段（`140.82.112.3 github.com`，需管理员，IP 会变，属应急）；
+3. 离线 bundle 同步（见下"离线通道"）；
+4. **不要**给 git 配 `http.proxy`（TUN 模式下双层代理，见上节）。
+
+**放大器**：若 `http.lowspeedtime` 被设成极大值（实测见 `999999`），连不上时不会自动超时，每次失败干等 20 秒以上。建议：
+
+```powershell
+git config --global http.lowSpeedLimit 1000
+git config --global http.lowSpeedTime 30
+```
+
+### 离线通道（网络不可用时）
+
+```sh
+# 在有网的机器上
+git bundle create trae-main.bundle main
+# 在目标机器上（仓库已存在，直接拉取引用）
+git pull /path/to/trae-main.bundle main
+```
+
+bundle 属构建产物，**不入库**（`.gitignore` 含 `*.bundle`，见 Q-002）。
+
 ### 其他设备：一键注册（推荐，别手敲）
 
 每台 Windows 设备只需两条命令（管理员 PowerShell）：
