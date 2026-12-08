@@ -766,3 +766,13 @@
 - 证据：2026-12-08 ITLT095 冷启动交付（三次执行的原退出码与 `.git/config` 第 14~15 行原文；dry-run 报 `could not read Username ... terminal prompts disabled`，exit 128）。
 - 关联：S-004 第 8 条、Q-007、E-017、P-060
 - 状态：已落实（写入口径与回读验证写入 S-004）
+
+### P-074：带中文的 `.ps1` 在 Windows PowerShell 5.1 下按 GBK 解码，直接语法报错
+- 日期：2026-12-08
+- 现象：`powershell -File scripts\setup_prefetch_task.ps1` 报三处解析错误——`数组中缺少表达式或无效`（第 61 行 `Write-Host`）、`源文本中包含无法识别的标记`、`语句块或类型定义中缺少右 }`（第 60 行 `if`）；报错文本里中文已是乱码（`锟斤拷`）。
+- 根因：文件是无 BOM 的 UTF-8，Windows PowerShell 5.1 对**无 BOM 脚本**按系统 ANSI 代码页（中文机为 GBK）解码，中文提示语被解成乱码字节，其中的引号/括号与相邻语法一起错位，于是报"缺表达式""缺右括号"——错误位置指向语法，真因在编码。
+- 影响：脚本在 Linux/macOS、以及 PowerShell 7（默认 UTF-8）上完全正常，只在 WinPS 5.1 上炸；若只看报错行号去改语法，会越改越乱。
+- 防复发机制：① **仓库内 `.ps1` 一律只写 ASCII 提示语**（与 P-068「日志一律 ASCII」同源）；② 确需中文，必须存为 **UTF-8 with BOM**，或改用 `pwsh`；③ 交付报错时贴原文行，**看到乱码先怀疑编码，不要先改语法**。
+- 证据：2026-12-08 ITLT095 冷启动实测（pull 到 661545b 后运行该脚本，三处解析错误原文）。
+- 关联：P-068、P-073、E-018、setup_prefetch_task.ps1
+- 状态：已落实（脚本改为纯 ASCII）
