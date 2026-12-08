@@ -713,3 +713,13 @@
 - 证据：`scripts/prefetch.sh` 第 33–39 行（修前 `2>/dev/null`，修后 `ERR=$(... 2>&1)` 并落日志）；设备侧实测输出「[PREFETCH] fetch 失败」无原因。
 - 关联：P-065（跑了没落地）、ADR-042
 - 状态：已落实（脚本已修）
+
+### P-069：只看"全网断了吗"会误判——要逐站点、逐 IP 探
+- 日期：2026-12-08
+- 现象：四台设备同日 `git pull` 全失败，报错三种（`Connection was reset`、`schannel: server closed abruptly`、`Could not connect to server`）。若只测 `github.com` 一个域名，结论只能是" GitHub 挂了/没网"，无法定位。
+- 根因：`github.com` 解析到 `20.247.166.64`（443 不通），而 `140.82.112.3`、`140.82.113.3`、`api.github.com` 均可达，`gitee.com`、`baidu.com` 正常——是**解析到的 IP 段被拦**，不是全网断，也不是 git 配置错。
+- 影响：误判成"网络整体故障"就只会等；误判成"git 配置问题"就会去配 proxy，反而把偶发不通变成 100% 不通（见 SYNC-AUTOMATION「双层代理」节）。
+- 防复发机制：诊断按四步——① `curl -I https://github.com -m 20`；② `nslookup github.com` 记下解析 IP；③ 对该 IP 与 `140.82.112.3` 分别测 443；④ 测一个无关站点做对照。判据：能连上无关站点 + 能连上 GitHub 自有段 + 连不上解析出的 IP ⇒ 定性为"解析 IP 段被拦"，处置是改 TUN 规则或走离线 bundle，**不是**配 proxy。
+- 证据：2026-12-08 千问实测输出（`github.com→20.247.166.64` 不通；`140.82.112.3:443` OK；`gitee/baidu` OK）。
+- 关联：P-064（insteadOf 误判）、ADR-042、SYNC-AUTOMATION.md
+- 状态：已落实（诊断四步已写入 SYNC-AUTOMATION）
