@@ -17,13 +17,9 @@
 | E-009 | R-004 只校验暂存版 EXPERIMENTS.md：作者先跑门禁后 `git add` 时检查的是旧版本，工作区新增的缺列行可整行绕过（E-007 缺 4 列即由此混入） | scripts/lint/R-004-experiment-ledger.sh | 缺列行逃逸次数 / 基线：1（E-007，2026-12-04） | 计数 | 改后工作区与暂存版不同时同时校验两者，工作区问题加「工作区」前缀；自测新增 1 用例全绿；本仓默认跑仍 0 误报（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-063 |
 | E-010 | 443/22 均不可达且禁代理时，S-004 只有在线 pull 一条通道，Agent 只能停工等网络（Codex 2026-12-04 实测两协议全失败） | skills/S-004-rulebase-onboarding.md | 受阻设备可用同步通道数 / 基线：0（Codex 机 HTTPS 与 SSH 均失败） | 计数 | 改后 30 天内 ≥1 台受阻设备经 bundle 通道完成同步且 6 项核验全过；通道本身零配置改动（不改 origin/config/known_hosts）；脏树上禁 ff（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-064、E-008 |
 | E-011 | 只读 Agent 的"零写入"未覆盖门禁与草稿：link_check 原地跑会改 BACKLINKS，Codex 还在根目录留了暂存 handoff.md，最终阻塞 ff 合并 | skills/S-004-rulebase-onboarding.md;docs/EXPERIMENTS.md | 只读 Agent 交付中"仓库零写入"不成立的次数 / 基线：2（WorkBuddy 上轮原仓风险、Codex handoff.md 实际发生） | 计数 | 改后 30 天内零写入类违规 0 次；所有 Agent 门禁在副本跑且报告标注副本路径；S-004 编号连续无重复（跑：主审，起点 2026-12-04） | | Linux 沙箱 | 进行中 | P-063、P-064、E-010 |
-
 | E-012 | 复盘只定义了"执行"，未定义"产物落库终点"：12-04~12-07 四天复盘均在会话侧完成，仓库零台账行、零提交，缺口检测三日（P-065） | schedules/daily-retro.md;skills/S-004-rulebase-onboarding.md;docs/handoff/RETRO-LOG.md | retro_pending_check 缺口天数 / 基线：3（12-04/05/06） | 计数 | 改后 14 天内 `retro_pending_check.sh` 缺口恒为 0；零提交日 RETRO 行 100% 存在；会话分享链接不再被当作交付（跑：主审，起点 2026-12-07） | | Linux 沙箱（本行与改动同批提交，预测对后续 14 天验证） | 进行中 | P-065、E-011、ADR-035 |
-
 | E-013 | 月度归集只有口头经验、无成文技能：科目余额表→底稿八页归集靠每次现场摸索，月份错位与缺日期行反复出现 | skills/S-008-monthly-gl-to-draft.md;skills/INDEX.md | 同类任务返工次数（月份错位/缺日期行/整页无块）/ 基线：2026-11 月度归集出现 4 处（2 处月份错位＋2 处缺日期行） | 计数 | 下次月度归集使用 S-008 后，同类返工 ≤1 处；步骤 5/6 两条边界规则各被实际触发 ≥1 次并留回执（跑：主审，起点 2026-12-07） | | Linux 沙箱（原文由豆包起草、主审修订三处后入库；本行为事后补记——豆包先改文件后建行，违反 rules/09「先建行再动手」，如实标注） | 进行中 | P-061、E-012 |
-
 | E-014 | 客户材料经上传通道落到仓库工作区 `.uploads/`（50 文件 6.0M，含企业实名），`.gitignore` 只挡自动加入、`git add -f` 绕过；R-002 只看未跟踪，对已暂存完全无感（检测盲区） | scripts/lint/R-006-uploads-index-guard.sh;scripts/lint/registry.conf;docs/LINT-REGISTRY.md;docs/adr/ADR-040-r006-uploads-index-guard.md;docs/adr/INDEX.md;.githooks/pre-commit | 客户材料误入库次数 / 基线：0（2026-12-07 一次险些入库，已移出） | 计数 | 上线 60 天内 R-006 命中 ≥1 次（证明在被 `-f` 强加时真能拦）；同期误报 0 次（跑：主审，起点 2026-12-07，证据＝pre-commit 输出） | | Linux 沙箱（自测 6 例全绿、全仓实跑 0 命中；本行与改动同批提交） | 进行中 | ADR-040、P-046、P-066 |
-
 | E-015 | 用户回答过的口径散落在各轮对话里，换设备/换会话即失效，同一问题反复问（12-04~12-07 六设备同步中，门禁落点、bundle 去向、是否追平、副本路径四类各被重问多次） | rules/09-precipitation.md;docs/QA-LEDGER.md;docs/adr/ADR-041-qa-ledger.md;AGENTS.md | 同一问题被重复提问次数 / 基线：≥4 次（上列四类各≥1） | 计数 | 首个 30 天窗口内，同一问题重复提问 0 次（跑：主审，起点 2026-12-08，证据＝QA-LEDGER 被引用记录与提问原文比对） | | Linux 沙箱（建表即回填 5 条，非空表） | 进行中 | ADR-041、Q-001~Q-005 |
 
 - ① 预测一经提交不可改（只可补实测、改状态）。

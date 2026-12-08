@@ -64,6 +64,17 @@ if [ "$MODE" = "--list" ]; then
 fi
 
 if [ "$MODE" = "--self-test" ]; then
+  # 可移植性探针：各规则 fixture 使用中文目录名，Windows GBK 代码页下 git 无法进入该目录，
+  # 会让"期望失败"的用例拿到 0、"期望通过"的用例空跑，红绿两向都不可信（P-071）
+  probe="$(git rev-parse --git-dir)/lint-probe.$$"
+  mkdir -p "$probe/中文名" 2>/dev/null
+  if ! git -C "$probe/中文名" init -q >/dev/null 2>&1; then
+    printf '[LINT] 自测不可信：本机 git 无法进入中文目录（%s）\n' "$probe/中文名"
+    printf '[LINT] 结论：本机 self-test 红绿不作为规则证据；默认门禁与 --list 不受影响。见 P-071。\n'
+    rm -rf "$probe" >/dev/null 2>&1 || true
+    exit 2
+  fi
+  rm -rf "$probe" >/dev/null 2>&1 || true
   while IFS= read -r line || [ -n "$line" ]; do
     parse_line "$line"; rc=$?
     [ "$rc" -eq 3 ] && continue
