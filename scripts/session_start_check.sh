@@ -75,6 +75,20 @@ if [ "$hooks_path" != ".githooks" ]; then
   echo "[SESSION] hooksPath 未设为 .githooks：本地门禁不会自动运行（验证型 Agent 未装 hook 属合法状态；维护者主会话须先 git config core.hooksPath .githooks）"
 fi
 
+# 3c) 每日预取产物（ADR-042／P-076）：只报上次日志末行，不改退出码
+# 起因：预取任务每天自动跑，但"看日志"这一步没人做；挂到开工自检上，避免靠人记得（P-076）
+prefetch_log="$(git rev-parse --git-dir 2>/dev/null)/prefetch.log"
+if [ -f "$prefetch_log" ]; then
+  pline=$(tail -1 "$prefetch_log" 2>/dev/null)
+  case "$pline" in
+    *" OK "*|*" RETRY-OK "*) echo "[SESSION] 预取：上次成功｜$pline" ;;
+    *FAIL*)              echo "[SESSION] 预取：上次失败（不阻断，引用可能陈旧）｜$pline" ;;
+    *)                   echo "[SESSION] 预取：末行无法识别｜$pline" ;;
+  esac
+else
+  echo "[SESSION] 预取：本副本未启用每日预取（无 .git/prefetch.log，见 docs/SYNC-AUTOMATION.md）；落后数只由本次 fetch 决定"
+fi
+
 # 4) 交接快照
 if [ -f docs/handoff/CURRENT.md ]; then
   last=$(git log -1 --format='%h %s' -- docs/handoff/CURRENT.md 2>/dev/null)
