@@ -29,13 +29,37 @@ sh scripts/prefetch.sh /path/repo # 预取指定仓库
 
 ### 注册为每日 01:00（Windows，管理员 PowerShell 执行一次）
 
+**注册前必须先 `git pull` 到含本脚本的版本**，否则任务建成功、执行时报 `scripts/prefetch.sh: No such file or directory`（2026-12-08 实测踩到）。
+
 ```powershell
-schtasks /Create /TN "TRAE-prefetch" /SC DAILY /ST 01:00 /F `
-  /TR "powershell -NoProfile -ExecutionPolicy Bypass -Command \"cd D:\TRAE-project; sh scripts/prefetch.sh\""
+cd D:\TRAE-project
+git pull --ff-only          # 确认 scripts/prefetch.sh 已存在
+Test-Path .\scripts\prefetch.sh
 ```
 
-> 本机若无 `sh`，改用 Git 自带：`& 'E:\Git\bin\sh.exe' scripts/prefetch.sh`。
-> 查看结果：`schtasks /Query /TN "TRAE-prefetch" /V /FO LIST`；日志见 `D:\TRAE-project\.git\prefetch.log`。
+**推荐做法：包一层 .ps1，避免多级引号**（`schtasks /TR` 里嵌套双引号在跨 Shell 传递时极易变形）
+
+```powershell
+# 存为 C:\trae-archive\prefetch-task.ps1
+Set-Location 'D:\TRAE-project'
+& 'E:\Git\bin\sh.exe' 'scripts\prefetch.sh'
+```
+
+```powershell
+schtasks /Create /TN "TRAE-prefetch" /SC DAILY /ST 01:00 /F `
+  /TR "powershell -NoProfile -ExecutionPolicy Bypass -File C:\trae-archive\prefetch-task.ps1"
+```
+
+**验证（三步，缺一不算成功）**
+
+```powershell
+schtasks /Query /TN "TRAE-prefetch" /FO LIST      # 1) 任务存在、下次运行时间正确
+schtasks /Run   /TN "TRAE-prefetch"               # 2) 立即试跑一次
+Get-Content D:\TRAE-project\.git\prefetch.log -Tail 2   # 3) 末行须是 OK 开头
+```
+
+> 判据：**日志出现 `OK` 行才算真跑过**。"任务已创建"与"任务能跑"是两件事——2026-12-08 就出现了"创建成功、执行报文件找不到"。
+> 若日志无新行，检查：仓库路径是否正确、`sh.exe` 路径是否存在、任务"上次运行结果"是否非 0。
 
 ### 注册为每日 01:00（Linux / macOS）
 
