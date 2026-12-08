@@ -31,12 +31,18 @@ TS=$(date '+%Y-%m-%d %H:%M:%S')
 HEAD_SHORT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 
 # 失败必须留证据：把 git 的 stderr 前两行写进日志（2026-12-08 教训，P-068）
+# 日志一律 ASCII：UTF-8 中文在 Get-Content/GBK 终端里必然乱码，证据等于没有
+# 网络抖动重试：最多 1 次（ADR-042 边界），不静默循环
 if ! ERR=$(git fetch origin --quiet 2>&1); then
-  ERR1=$(printf '%s' "$ERR" | head -2 | tr '\n' ' ')
-  printf '%s FAIL fetch 失败 HEAD=%s 原因=%s\n' "$TS" "$HEAD_SHORT" "$ERR1" >> "$LOG"
-  echo "[PREFETCH] fetch 失败：$ERR1"
-  echo "[PREFETCH] 已记日志：$LOG"
-  exit 1
+  sleep 3
+  if ! ERR=$(git fetch origin --quiet 2>&1); then
+    ERR1=$(printf '%s' "$ERR" | head -2 | tr '\n' ' ')
+    printf '%s FAIL HEAD=%s retry=1 err=%s\n' "$TS" "$HEAD_SHORT" "$ERR1" >> "$LOG"
+    echo "[PREFETCH] fetch failed after 1 retry: $ERR1"
+    echo "[PREFETCH] log: $LOG"
+    exit 1
+  fi
+  printf '%s RETRY-OK HEAD=%s (first attempt failed, second succeeded)\n' "$TS" "$HEAD_SHORT" >> "$LOG"
 fi
 
 COUNTS=$(git rev-list --left-right --count HEAD...origin/main 2>/dev/null) || COUNTS="? ?"

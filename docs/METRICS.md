@@ -105,3 +105,4 @@
 | 2026-12-08 | 新增问答台账机制（ADR-041、rules/09 节、QA-LEDGER 回填 5 条、E-015） | 12 门禁 | - |
 | 2026-12-08 | 同步自动化 L1 预取＋L2 开工口令（ADR-042、prefetch.sh、SYNC-AUTOMATION.md） | 12 门禁 | - |
 | 2026-12-08 | 修 prefetch.sh 失败证据缺失＋登记 P-068 | 12 门禁 | - |
+| 2026-12-08 | prefetch 日志改纯 ASCII＋加单次重试（Connection was reset 实测） | 12 门禁 | - |

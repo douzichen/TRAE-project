@@ -61,6 +61,23 @@ Get-Content D:\TRAE-project\.git\prefetch.log -Tail 2   # 3) 末行须是 OK 开
 > 判据：**日志出现 `OK` 行才算真跑过**。出现 `FAIL` 行时必须带 `原因=` 字段（见 [P-068](../PITFALLS.md)）——没有原因的 FAIL 等于没有信息。"任务已创建"与"任务能跑"是两件事——2026-12-08 就出现了"创建成功、执行报文件找不到"。
 > 若日志无新行，检查：仓库路径是否正确、`sh.exe` 路径是否存在、任务"上次运行结果"是否非 0。
 
+### 常见失败：`Recv failure: Connection was reset`
+
+直连 GitHub 不稳定时的典型报错，与任务配置无关（2026-12-08 实测：`git pull` 成功后 8 秒，同一仓库 fetch 即被重置）。脚本已含**最多 1 次**重试（ADR-042 边界，不循环重试）。
+
+频繁出现时检查代理：
+
+```powershell
+git config --global --get http.proxy      # 空 = 未配代理
+echo $env:HTTP_PROXY                      # 空 = 环境变量未设
+```
+
+若公司或本机有代理（如 `127.0.0.1:7890`），配一次即可：`git config --global http.proxy http://127.0.0.1:7890`。
+
+### 日志一律 ASCII
+
+`sh` 按 UTF-8 写中文、`Get-Content` 按 GBK 读，必然乱码（实测「FAIL fetch 失除了」）。故日志行只用 ASCII 字段：`OK` / `RETRY-OK` / `FAIL ... err=`。中文提示只出现在控制台输出，不入日志。
+
 ### 注册为每日 01:00（Linux / macOS）
 
 ```
