@@ -813,6 +813,6 @@
 - 根因：`prefetch.sh` 失败时正确 `exit 1`，但外层 wrapper `C:\trae-archive\prefetch-task.ps1` 只有 `Set-Location` + `& sh.exe ...` 两行，PowerShell `-File` 执行完即以 0 收尾，`$LASTEXITCODE` 未透传，schtasks 只能看到外层进程的 0。
 - 影响：任务计划程序成为「假绿」来源——若以 Last Result 判成败，会把失败当成功，与「判断只认产物（日志）」的口径直接冲突，排查者会先被 0 误导一轮。
 - 防复发机制：① wrapper 末行固定 `exit $LASTEXITCODE`（`setup_prefetch_task.ps1` 已改，存量设备需重新生成 wrapper 或手工补一行）；② 凡「包装层调用脚本」的结构，包装层必须显式透传退出码；③ 判成败唯一口径是 `.git/prefetch.log` 末行——`LastRunTime` 只证明「触发了」，`Last Result` 不证明「成功了」。
-- 证据：2026-12-09 首夜核对四份报告中 `Last Result=0` 与日志 `FAIL` 并存的原文；`scripts/prefetch.sh` 第 43 行 `exit 1` 实码。
+- 证据：2026-12-09 首夜核对四份报告中 `Last Result=0` 与日志 `FAIL` 并存的原文；`scripts/prefetch.sh` 第 43 行 `exit 1` 实码。2026-12-09 11:00~11:08 两台设备手动触发端到端验证：本台 4 份、另一台 3 份报告均为 `LastTaskResult=0` ↔ 末行 `OK` 一致（成功路径闭环）；失败路径（FAIL↔1）待下一次真实 FAIL（01:00 直连窗口）自然采样，豆包机制级验证（sh exit 7 经 PowerShell 透传 → 7）作补充。
 - 关联：P-068、P-076、E-019、ADR-042
-- 状态：已落实（setup 脚本 wrapper 增退出码透传；存量设备 wrapper 待重生成）
+- 状态：已落实（两台设备 wrapper 均已就位该行并经成功路径端到端验证；失败路径待自然样本）
