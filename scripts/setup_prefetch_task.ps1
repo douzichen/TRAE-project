@@ -47,12 +47,14 @@ if (-not $sh) { Fail "sh.exe not found in any candidate path; specify it manuall
 Write-Host "[SETUP] sh   = $sh"
 
 # 3) write wrapper (no nested quotes, so schtasks arg passing cannot mangle it)
+#    last line propagates prefetch.sh's exit code -- without it schtasks Last Result is always 0 (P-078)
 $dir = 'C:\trae-archive'
 if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
 $wrapper = Join-Path $dir 'prefetch-task.ps1'
 $lines = @(
   "Set-Location '$Repo'",
-  "& '$sh' 'scripts\prefetch.sh'"
+  "& '$sh' 'scripts\prefetch.sh'",
+  "exit `$LASTEXITCODE"
 )
 Set-Content -Path $wrapper -Value $lines -Encoding UTF8
 Write-Host "[SETUP] wrapper = $wrapper"

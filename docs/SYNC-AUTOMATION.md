@@ -43,7 +43,10 @@ Test-Path .\scripts\prefetch.sh
 # 存为 C:\trae-archive\prefetch-task.ps1
 Set-Location 'D:\TRAE-project'
 & 'E:\Git\bin\sh.exe' 'scripts\prefetch.sh'
+exit $LASTEXITCODE
 ```
+
+> 末行 `exit $LASTEXITCODE` 必须有：没有它，`prefetch.sh` 的 `exit 1` 被 PowerShell 吞掉，任务计划程序的「上次运行结果」恒为 0，失败被显示成成功（[P-078](../PITFALLS.md)）。判成败只认日志末行。
 
 ```powershell
 schtasks /Create /TN "TRAE-prefetch" /SC DAILY /ST 01:00 /F `
@@ -59,7 +62,7 @@ Get-Content D:\TRAE-project\.git\prefetch.log -Tail 2   # 3) 末行须是 OK 开
 ```
 
 > 判据：**日志出现 `OK` 行才算真跑过**。出现 `FAIL` 行时必须带 `原因=` 字段（见 [P-068](../PITFALLS.md)）——没有原因的 FAIL 等于没有信息。"任务已创建"与"任务能跑"是两件事——2026-12-08 就出现了"创建成功、执行报文件找不到"。
-> 若日志无新行，检查：仓库路径是否正确、`sh.exe` 路径是否存在、任务"上次运行结果"是否非 0。
+> 若日志无新行，检查：仓库路径是否正确、`sh.exe` 路径是否存在。**「上次运行结果」不能作判据**——旧 wrapper 不透传退出码时它恒为 0（[P-078](../PITFALLS.md)）；2026-12-09 起 `setup_prefetch_task.ps1` 生成的 wrapper 末行已带 `exit $LASTEXITCODE`，存量设备需重新生成或手工补该行。
 
 ### 常见失败：`Recv failure: Connection was reset`
 

@@ -36,6 +36,27 @@ if [ -n "$(git status --porcelain 2>/dev/null)" ]; then
   echo "[SESSION] 工作区有未提交改动：pull --ff-only 可能失败，先确认这些改动的归属"
 fi
 
+# 2b) hooksPath 自检（ADR-021 决策②；原 3b，前移见 P-077）：只告警、不改退出码——验证型 Agent 未装 hook 属合法状态
+hooks_path=$(git config core.hooksPath 2>/dev/null)
+if [ "$hooks_path" != ".githooks" ]; then
+  echo "[SESSION] hooksPath 未设为 .githooks：本地门禁不会自动运行（验证型 Agent 未装 hook 属合法状态；维护者主会话须先 git config core.hooksPath .githooks）"
+fi
+
+# 2c) 每日预取产物（ADR-042／P-076；原 3c，前移见 P-077）：只报上次日志末行，不改退出码
+# 起因：预取任务每天自动跑，但"看日志"这一步没人做；挂到开工自检上，避免靠人记得（P-076）
+# 为何前移：原位置在版本核对之后，副本落后时 exit 3 早退会跳过本块——最需要看预取状态的机器反而看不到（P-077）
+prefetch_log="$(git rev-parse --git-dir 2>/dev/null)/prefetch.log"
+if [ -f "$prefetch_log" ]; then
+  pline=$(tail -1 "$prefetch_log" 2>/dev/null)
+  case "$pline" in
+    *" OK "*|*" RETRY-OK "*) echo "[SESSION] 预取：上次成功｜$pline" ;;
+    *FAIL*)              echo "[SESSION] 预取：上次失败（不阻断，引用可能陈旧）｜$pline" ;;
+    *)                   echo "[SESSION] 预取：末行无法识别｜$pline" ;;
+  esac
+else
+  echo "[SESSION] 预取：本副本未启用每日预取（无 .git/prefetch.log，见 docs/SYNC-AUTOMATION.md）；落后数只由本次 fetch 决定"
+fi
+
 # 3) 版本核对：用 FETCH_HEAD 而不依赖本地 origin/main 引用（无 refspec 时不会更新）
 head_short=$(git rev-parse --short HEAD 2>/dev/null)
 echo "[SESSION] 本地 HEAD：$head_short"
@@ -67,26 +88,6 @@ else
   echo "[SESSION] 无法核对远端（网络或凭据失败）：不得宣称“已是最新”"
   echo "[SESSION] 处理：检查网络/凭据后重跑；离线时在交付里声明“未核对远端版本”"
   state=2
-fi
-
-# 3b) hooksPath 自检（ADR-021 决策②）：只告警、不改退出码——验证型 Agent 未装 hook 属合法状态
-hooks_path=$(git config core.hooksPath 2>/dev/null)
-if [ "$hooks_path" != ".githooks" ]; then
-  echo "[SESSION] hooksPath 未设为 .githooks：本地门禁不会自动运行（验证型 Agent 未装 hook 属合法状态；维护者主会话须先 git config core.hooksPath .githooks）"
-fi
-
-# 3c) 每日预取产物（ADR-042／P-076）：只报上次日志末行，不改退出码
-# 起因：预取任务每天自动跑，但"看日志"这一步没人做；挂到开工自检上，避免靠人记得（P-076）
-prefetch_log="$(git rev-parse --git-dir 2>/dev/null)/prefetch.log"
-if [ -f "$prefetch_log" ]; then
-  pline=$(tail -1 "$prefetch_log" 2>/dev/null)
-  case "$pline" in
-    *" OK "*|*" RETRY-OK "*) echo "[SESSION] 预取：上次成功｜$pline" ;;
-    *FAIL*)              echo "[SESSION] 预取：上次失败（不阻断，引用可能陈旧）｜$pline" ;;
-    *)                   echo "[SESSION] 预取：末行无法识别｜$pline" ;;
-  esac
-else
-  echo "[SESSION] 预取：本副本未启用每日预取（无 .git/prefetch.log，见 docs/SYNC-AUTOMATION.md）；落后数只由本次 fetch 决定"
 fi
 
 # 4) 交接快照
