@@ -256,12 +256,27 @@ if ! git commit --no-verify -m "docs(retro): $MACHINE-$AGENT $DATE 每日复盘"
 fi
 
 # ---------------- 9) 推送：最多 1 次重试（ADR-042 边界），失败即"未发布" ----------------
+# 路由降级同 prefetch.sh：第 1 次裸直连，第 2 次若配了 trae.proxy 则走代理（E-020：直连不可靠、33210 可用）
 echo "[RETRO-PUB] pushing to origin main"
+PROXY=$(git config --get trae.proxy 2>/dev/null || true)
 attempt=0
 pushed=0
 while [ "$attempt" -lt 2 ]; do
   attempt=$((attempt + 1))
-  if GIT_TERMINAL_PROMPT=0 git push --no-verify origin main; then
+  if [ "$attempt" -eq 1 ]; then
+    GIT_TERMINAL_PROMPT=0 git push --no-verify origin main
+    push_rc=$?
+  else
+    if [ -n "$PROXY" ]; then
+      echo "[RETRO-PUB] retry via proxy $PROXY"
+      GIT_TERMINAL_PROMPT=0 git -c http.proxy="$PROXY" push --no-verify origin main
+      push_rc=$?
+    else
+      GIT_TERMINAL_PROMPT=0 git push --no-verify origin main
+      push_rc=$?
+    fi
+  fi
+  if [ "$push_rc" -eq 0 ]; then
     pushed=1
     break
   fi

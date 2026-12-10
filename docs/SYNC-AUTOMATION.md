@@ -188,3 +188,26 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup_prefetch_task.
 - 预取脚本**不得**加入 `pull`、`checkout`、`clean` 等改变工作区的命令；
 - 定时任务**不得**以 Agent 形式运行（无会话 = 无判断，出错无人处置）；
 - 预取失败**不得**静默重试超过 1 次（连续失败即留日志等人工判断）。
+
+## 路由降级：直连失败时改走本机代理（2026-12-10，E-020）
+
+**事实**：ITLT088 实测——同一命令 10:5x 手动推送成功，12:0x 裸直连 21 秒超时（rc=128）；终端里**没有任何** proxy 环境变量。结论：失败是直连线路的时段性抖动，与"谁在执行"无关。
+
+**实测对照（2026-12-10 12:1x，ITLT088）**：
+
+| 路由 | 结果 |
+|---|---|
+| 裸直连 | `Failed to connect ... after 21107 ms`，rc=128 |
+| `-c http.proxy=http://127.0.0.1:33210` | 成功，rc=0 |
+| `-c http.proxy=http://127.0.0.1:7890` | `Proxy CONNECT aborted`，rc=128（该机 7890 不可用，别照抄） |
+
+**做法**：不写全局 `http.proxy`（TUN 激活后会变双层代理，见上一节），只给"唯一那次重试"配后备路由，端口存本地配置：
+
+```bash
+git config --local trae.proxy http://127.0.0.1:33210   # 端口按本机实际改
+```
+
+- `scripts/prefetch.sh`：第 1 次裸直连；失败后若配了 `trae.proxy`，唯一那次重试改走代理，日志记 `route=direct|proxy`；
+- `scripts/retro_publish.sh`：同上，第 2 次推送走代理。
+- 未配 `trae.proxy` 的机器行为不变（仍直连重试一次），不会因缺配置而失败。
+- **判定口径**：日志里出现 `RETRY-OK ... route=proxy` 即说明后备路由生效；若 `route=proxy` 仍 FAIL，说明代理也不通（多为节点故障），按网络问题处理，不要再加重试次数。

@@ -33,16 +33,32 @@ HEAD_SHORT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 # 失败必须留证据：把 git 的 stderr 前两行写进日志（2026-12-08 教训，P-068）
 # 日志一律 ASCII：UTF-8 中文在 Get-Content/GBK 终端里必然乱码，证据等于没有
 # 网络抖动重试：最多 1 次（ADR-042 边界），不静默循环
-if ! ERR=$(git fetch origin --quiet 2>&1); then
+# 路由降级：第一次裸直连；唯一那次重试若配了 trae.proxy 则改走代理（不写全局 http.proxy）
+#   依据 2026-12-10 实测（E-020）：直连 rc=128/21s 超时；127.0.0.1:33210 rc=0 通；7890 报 Proxy CONNECT aborted
+#   端口每机不同，故放本地配置：git config --local trae.proxy http://127.0.0.1:33210
+PROXY=$(git config --get trae.proxy 2>/dev/null || true)
+
+fetch_once() {
+  # $1=代理地址（空则直连）；ERR 由调用方读取
+  if [ -n "$1" ]; then
+    ERR=$(git -c http.proxy="$1" fetch origin --quiet 2>&1)
+  else
+    ERR=$(git fetch origin --quiet 2>&1)
+  fi
+}
+
+if ! fetch_once ""; then
   sleep 3
-  if ! ERR=$(git fetch origin --quiet 2>&1); then
+  route="direct"
+  [ -n "$PROXY" ] && route="proxy"
+  if ! fetch_once "$PROXY"; then
     ERR1=$(printf '%s' "$ERR" | head -2 | tr '\n' ' ')
-    printf '%s FAIL HEAD=%s retry=1 err=%s\n' "$TS" "$HEAD_SHORT" "$ERR1" >> "$LOG"
-    echo "[PREFETCH] fetch failed after 1 retry: $ERR1"
+    printf '%s FAIL HEAD=%s retry=1 route=%s err=%s\n' "$TS" "$HEAD_SHORT" "$route" "$ERR1" >> "$LOG"
+    echo "[PREFETCH] fetch failed after 1 retry (route=$route): $ERR1"
     echo "[PREFETCH] log: $LOG"
     exit 1
   fi
-  printf '%s RETRY-OK HEAD=%s (first attempt failed, second succeeded)\n' "$TS" "$HEAD_SHORT" >> "$LOG"
+  printf '%s RETRY-OK HEAD=%s route=%s (first attempt failed, second succeeded)\n' "$TS" "$HEAD_SHORT" "$route" >> "$LOG"
 fi
 
 COUNTS=$(git rev-list --left-right --count HEAD...origin/main 2>/dev/null) || COUNTS="? ?"
