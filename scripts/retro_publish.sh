@@ -257,24 +257,37 @@ fi
 
 # ---------------- 9) 推送：最多 1 次重试（ADR-042 边界），失败即"未发布" ----------------
 # 路由降级同 prefetch.sh：第 1 次裸直连，第 2 次若配了 trae.proxy 则走代理（E-020：直连不可靠、33210 可用）
+# 并行互斥（P-081）：两台机的发布者可能同时推，后推者必被 "fetch first" 拒绝；
+#   故第 2 次前先 fetch + rebase 到 origin/main（只动本地未推的 daily-retro 提交），再推。
 echo "[RETRO-PUB] pushing to origin main"
 PROXY=$(git config --get trae.proxy 2>/dev/null || true)
 attempt=0
 pushed=0
+rebase_failed=0
 while [ "$attempt" -lt 2 ]; do
   attempt=$((attempt + 1))
-  if [ "$attempt" -eq 1 ]; then
-    GIT_TERMINAL_PROMPT=0 git push --no-verify origin main
+  if [ "$attempt" -eq 2 ]; then
+    if git fetch --quiet origin main 2>/dev/null; then
+      if git rebase --quiet origin/main >/dev/null 2>&1; then
+        echo "[RETRO-PUB] rebased onto origin/main before retry"
+      else
+        git rebase --abort >/dev/null 2>&1 || true
+        echo "[RETRO-PUB] rebase conflict on retry; aborting (local commit kept)"
+        rebase_failed=1
+        break
+      fi
+    else
+      echo "[RETRO-PUB] fetch before retry failed; pushing anyway"
+    fi
+    echo "[RETRO-PUB] retry attempt $attempt"
+  fi
+  if [ "$attempt" -eq 2 ] && [ -n "$PROXY" ]; then
+    echo "[RETRO-PUB] using proxy $PROXY"
+    GIT_TERMINAL_PROMPT=0 git -c http.proxy="$PROXY" push --no-verify origin main
     push_rc=$?
   else
-    if [ -n "$PROXY" ]; then
-      echo "[RETRO-PUB] retry via proxy $PROXY"
-      GIT_TERMINAL_PROMPT=0 git -c http.proxy="$PROXY" push --no-verify origin main
-      push_rc=$?
-    else
-      GIT_TERMINAL_PROMPT=0 git push --no-verify origin main
-      push_rc=$?
-    fi
+    GIT_TERMINAL_PROMPT=0 git push --no-verify origin main
+    push_rc=$?
   fi
   if [ "$push_rc" -eq 0 ]; then
     pushed=1
@@ -287,6 +300,9 @@ while [ "$attempt" -lt 2 ]; do
 done
 
 if [ "$pushed" -ne 1 ]; then
+  if [ "$rebase_failed" -eq 1 ]; then
+    echo "[RETRO-PUB] NOT PUBLISHED: rebase conflict with origin/main（本地提交已保留，需人工处理）"
+  fi
   echo "[RETRO-PUB] NOT PUBLISHED: git push origin main failed (attempts=$attempt, max 1 retry)"
   echo "[RETRO-PUB] the report must record: NOT PUBLISHED"
   exit 3
