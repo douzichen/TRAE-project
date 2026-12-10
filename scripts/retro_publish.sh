@@ -151,9 +151,19 @@ case "$AGENT" in
   *) echo "[RETRO-PUB] invalid --agent: $AGENT (allowed: codex, doubao, qianwen, workbuddy, qoder, dsh, trae)"; exit 1 ;;
 esac
 
-# 日期缺省＝上海时区"昨天"；date -d 不可用（非 GNU）时拒绝猜日期，要求显式传 --date
+# 日期缺省＝上海时区"昨天"。
+# 不用 `TZ=Asia/Shanghai date -d 'yesterday'`：Windows Git Bash / MSYS 常缺时区库，
+# TZ 被静默忽略而按 UTC 计算，00:40 本地触发时"昨天"会早一天 → 目标目录错位、退出码 4
+# （2026-12-10 ITLT095 实测：TZ 版返回 07:24 GMT，本地实为 15:24 +08）。P-082
+# 改为纯 epoch 偏移（+8h − 24h）再格式化，全程只用 UTC，不依赖 tzdata。
 if [ -z "$DATE" ]; then
-  if ! DATE=$(TZ=Asia/Shanghai date -d 'yesterday' +%F 2>/dev/null); then
+  now_epoch=$(date +%s 2>/dev/null) || now_epoch=""
+  case "$now_epoch" in
+    ''|*[!0-9]*)
+      echo "[RETRO-PUB] cannot read epoch time; pass --date YYYY-MM-DD explicitly"
+      exit 1 ;;
+  esac
+  if ! DATE=$(date -u -d "@$((now_epoch + 28800 - 86400))" +%F 2>/dev/null); then
     echo "[RETRO-PUB] this date(1) does not support -d; pass --date YYYY-MM-DD explicitly"
     exit 1
   fi
