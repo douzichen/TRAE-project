@@ -237,8 +237,20 @@ if [ "$DRY_RUN" -eq 1 ]; then
   exit 0
 fi
 
-# ---------------- 8) 提交 ----------------
-if ! git commit -m "docs(retro): $MACHINE-$AGENT $DATE 每日复盘" >/dev/null; then
+# ---------------- 7b) 发布前密钥自检（替代被 --no-verify 跳过的钩子扫描；P-080） ----------------
+# 验证型机器的本地钩子链环境不一致（HTTPS 无部署密钥、GBK 终端等），故发布路径不依赖钩子；
+# 但绝不能因此漏掉密钥扫描，故在此显式跑一次，失败即中止并回退暂存。
+if [ -f scripts/secrets_scan.sh ]; then
+  if ! sh scripts/secrets_scan.sh >/dev/null 2>&1; then
+    git reset -q -- daily-retro 2>/dev/null || true
+    echo "[RETRO-PUB] secrets_scan failed; nothing committed, nothing pushed"
+    exit 1
+  fi
+  echo "[RETRO-PUB] secrets_scan passed"
+fi
+
+# ---------------- 8) 提交（--no-verify：发布路径不依赖本机钩子，见 ADR-043 补充） ----------------
+if ! git commit --no-verify -m "docs(retro): $MACHINE-$AGENT $DATE 每日复盘" >/dev/null; then
   echo "[RETRO-PUB] commit failed; nothing pushed"
   exit 5
 fi
@@ -249,7 +261,7 @@ attempt=0
 pushed=0
 while [ "$attempt" -lt 2 ]; do
   attempt=$((attempt + 1))
-  if GIT_TERMINAL_PROMPT=0 git push origin main; then
+  if GIT_TERMINAL_PROMPT=0 git push --no-verify origin main; then
     pushed=1
     break
   fi

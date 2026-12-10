@@ -45,3 +45,15 @@
 
 - 删除 rules/04 的「每日复盘发布例外」条，并把 [schedules/daily-retro.md](../../schedules/daily-retro.md) 的「报告发布到仓库」节撤下。
 - **本 ADR 不物理删除**（AGENTS.md 红线 9：ADR 属审计资产永不删）：在 INDEX 与本文件状态字段标注「已回滚」，另记原因与日期；`daily-retro/` 目录可保留为归档（属报告，非审计资产），无需追删。
+
+## 补充（2026-12-10）：发布路径与本地钩子解耦
+
+**触发事实**：ITLT088 首次手工推送（12-10 10:xx）被 `scripts/pre-push-check.sh` 的沙箱专用密钥检查阻断（[P-080](../../PITFALLS.md)），同一钩子也会拦下 `retro_publish.sh` 的每次发布。
+
+**决定**：
+1. `pre-push-check.sh` 第 1 段按推送 URL 分流——`http(s)://` 远端跳过部署密钥自检（打印 skip），仅 ssh 远端保留恢复逻辑；
+2. `retro_publish.sh` 在提交前显式执行 `scripts/secrets_scan.sh`（失败即中止并回退暂存），提交与推送使用 `--no-verify`。
+
+**理由**：验证型机器的钩子链环境各不相同（HTTPS 无部署密钥、GBK 终端、中文目录不可用等，见 P-071/P-073/P-074），把发布成败绑在"本机钩子能否跑通"上不可控；而密钥扫描这一实质安全项不能因此丢失，故显式前置。规则库的权威门禁仍在主会话侧（推入前由主会话复核），不在各机钩子。
+
+**代价**：验证型机器的 pre-commit/pre-push 其余检查（lint、BACKLINKS 新鲜度）在发布路径上被跳过；由主会话每日归集时复核 `daily-retro/` 内容承担。

@@ -16,7 +16,15 @@ gitdir=$(git rev-parse --git-dir 2>/dev/null) || gitdir=".git"
 fail=0
 zero=0000000000000000000000000000000000000000
 
-# ---------------- 1) 凭据自检与自动恢复（原逻辑保留） ----------------
+# ---------------- 1) 凭据自检与自动恢复（仅 SSH 远端；P-080） ----------------
+# 背景：本段来自沙箱（P-001），依赖 ~/.ssh 部署密钥。HTTPS 远端机器没有也不需要密钥，
+# 原实现直接 exit 1，会把所有推送无差别阻断（ITLT088 2026-12-10 实测）。
+push_url=$(git remote get-url --push origin 2>/dev/null || git config --get remote.origin.url 2>/dev/null)
+case "$push_url" in
+  http://*|https://*)
+    echo "[P-001] skip: origin uses HTTPS, deploy key not required"
+    ;;
+  *)
 mkdir -p "$HOME/.ssh"
 if [ ! -f "$HOME/.ssh/id_ed25519" ]; then
   if [ -f .secrets/id_ed25519 ]; then
@@ -45,6 +53,8 @@ if ! grep -q "Host github-backup" "$HOME/.ssh/config" 2>/dev/null; then
   echo "-> 已追加 github-backup 主机块"
 fi
 echo "[P-001] 凭据检查通过"
+    ;;
+esac
 
 # ---------------- 2) 推送区间密钥扫描（阻断） ----------------
 # 只扫新增行（`^+` 且非 `+++`），复用 secrets_scan.sh 的高精度凭据正则，避免误报。
