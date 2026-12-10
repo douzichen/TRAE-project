@@ -319,13 +319,17 @@ if [ "$pushed" -ne 1 ]; then
 fi
 
 # ---------------- 10) 回读核对 ahead ----------------
+# 以 origin/main 为基准：推送成功后 git 会更新该引用；原先用 FETCH_HEAD 会在无 fetch 时取到旧值，
+# 导致"已推送却报未确认"（2026-12-10 ITLT088 实测，P-084）。
 ahead=""
 sb=$(git status -sb 2>/dev/null | head -1)
 case "$sb" in
   '## '*) ahead=$(printf '%s' "$sb" | sed -n 's/.*ahead \([0-9][0-9]*\).*/\1/p') ;;
 esac
 if [ -z "$ahead" ]; then
-  ahead=$(git rev-list --count FETCH_HEAD..HEAD 2>/dev/null) || ahead=""
+  if git rev-parse --verify -q origin/main >/dev/null 2>&1; then
+    ahead=$(git rev-list --count origin/main..HEAD 2>/dev/null) || ahead=""
+  fi
 fi
 
 if [ "$ahead" = "0" ]; then

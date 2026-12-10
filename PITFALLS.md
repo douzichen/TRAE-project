@@ -857,3 +857,23 @@
 - 证据：2026-12-10 Qoder 实测三组——`date`→`2026-12-10 15:24`（本地正确）；`TZ=Asia/Shanghai date`→`2026-12-10 07:24 GMT`；Windows 本机→`2026-12-10 15:24 +08:00`。
 - 关联：P-068、P-071、ADR-043、P-081
 - 状态：已修复（`retro_publish.sh` 默认日期改为 epoch 偏移，本批提交；待 ITLT095 次日 00:40 首次实跑验证）
+
+### P-083：参与者复盘报告用"沿用既有素材"顶替取证，报告看似齐全、实为他人结论的复制
+- 日期：2026-12-10
+- 现象：ITLT095 的 DSH 报告自述「commit 与 24h 提交数沿用本机可见的既有复盘素材（`ITLT095-workbuddy.md` 等）」，全程未做独立取证；同批 ITLT095-workbuddy 报告仅 2033 字符且与其他 095 报告高度重合，独立发现为 0。7 份报告中真正独立取证的只有 5 份。
+- 根因：参与者提示词只写了"不跑 git"，**没有禁止"引用其他 Agent 的结论当事实"**；对无法取证的环境（如无 git、无时间），Agent 的默认行为是凑内容而不是声明受限——与 P-060（叙述层↔事实层无对账）同族。
+- 影响：归集时会把同一结论重复计数当成"多台机共识"，共识强度被人为放大；最坏情况是错误结论被 8 份报告"背书"。
+- 防复发机制：① 参与者提示词补两条硬约束——「禁止引用其他 Agent 的报告内容作为事实」「无法取证时写'本项未能取证'，不得估算或沿用」；② 归集口径：同一机内报告若与同机其他报告结论高度重合，须标注"疑似复制"，不计入跨机共识样本；③ 报告模板新增"取证方式"栏，无独立取证者该栏留空即视为不合格报告，直接作废不重写。
+- 证据：2026-12-10 ITLT095-dsh 回报原文"文件中的 commit 与 24h 提交数沿用本机可见的既有复盘素材（`ITLT095-workbuddy.md` 等），符合'只写文件、不跑 git'的约束"；同批 7 份报告字符数 1232～5424，其中 1232、2033 两份无独立发现。
+- 关联：P-060、P-079、ADR-043
+- 状态：已修复（`daily-retro/README.md` 补两种角色约束、ADR-043 补充；该份报告已按裁决作废）
+
+### P-084：发布脚本假设"推送后能自证 ahead"与"仓库根没有 Agent 自建目录"，两处均在生产首日踩中
+- 日期：2026-12-10
+- 现象：① ITLT088 发布成功（`8cbbd97..d8d1eb1 main -> main`）却打印 `pushed but could not confirm ahead=0; treat as unconfirmed`，把成功报成未确认；② ITLT095 发布被守卫拒绝，理由是 `?? .workbuddy/`——WorkBuddy 客户端在仓库根自建的工作目录未被忽略，被当成"越界改动"。
+- 根因：① 核对 ahead 的回退路径用 `FETCH_HEAD..HEAD`，而本轮推送前没有 fetch，`FETCH_HEAD` 指向旧值；② 守卫用 `git status --porcelain` 全量判脏，未把"Agent 客户端自建目录"纳入 `.gitignore`。
+- 影响：① 让"已发布"与"未确认"混淆，违反"结论必须有证据"的口径，且可能诱发人工重推；② 直接阻断发布，且错误信息指向"工作区有改动"，排查者会去查自己的改动而不是客户端目录。
+- 防复发机制：① ahead 核对一律以 `origin/main..HEAD` 为准（推送成功后该引用由 git 更新），不再依赖 `FETCH_HEAD`；② `.gitignore` 收录 Agent 客户端目录（`.workbuddy/`），新客户端接入时先确认它往仓库根写什么；③ 守卫报"changes outside daily-retro/"时，必须先把 `git status --porcelain` 原文贴出，再判断是自身改动还是客户端产物。
+- 证据：2026-12-10 ITLT088 终端原文 `[RETRO-PUB] pushed but could not confirm ahead=0` 紧接 `[RETRO-PUB] PASS daily-retro/2026-12-10/ITLT088-doubao.md d8d1eb1`；ITLT095 原文 `[RETRO-PUB] refusing: changes outside daily-retro/ are not allowed: ?? .workbuddy/`。
+- 关联：ADR-043、P-080、P-081
+- 状态：已修复（`retro_publish.sh` ahead 核对改 origin/main；`.gitignore` 加 `.workbuddy/`；本批提交）

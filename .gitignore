@@ -10,3 +10,6 @@ node_modules/
 
 # 离线同步包属构建产物，不入库
 *.bundle
+
+# Agent 客户端自建工作目录（WorkBuddy 等），不得入库；未忽略时会挡住 retro_publish 守卫（P-084）
+.workbuddy/
