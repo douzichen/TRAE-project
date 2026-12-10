@@ -877,3 +877,13 @@
 - 证据：2026-12-10 ITLT088 终端原文 `[RETRO-PUB] pushed but could not confirm ahead=0` 紧接 `[RETRO-PUB] PASS daily-retro/2026-12-10/ITLT088-doubao.md d8d1eb1`；ITLT095 原文 `[RETRO-PUB] refusing: changes outside daily-retro/ are not allowed: ?? .workbuddy/`。
 - 关联：ADR-043、P-080、P-081
 - 状态：已修复（`retro_publish.sh` ahead 核对改 origin/main；`.gitignore` 加 `.workbuddy/`；本批提交）
+
+### P-085：git push 经代理时在"对象上传完成"后假死，窗口显示未响应、命令永久挂住
+- 日期：2026-12-10
+- 现象：ITLT095 连续两次在 `git push` 的最后一步卡死——终端已打印 `Writing objects: 100%`、`remote: Resolving deltas: 100% (10/10), completed with 10 local objects.`，之后不再回包，窗口标题变为「未响应」，只能强杀进程。两次卡的**位置完全相同**。
+- 根因：HTTP/2 经本地代理隧道时，服务端已接收对象但响应无法通过代理回传，客户端不超时、不报错地永久等待。表现极易被误判为"网络断了"或"GitHub 挂了"，实际是协议协商问题（同族于 P-072：TLS 后端/协商类故障长得像网络故障）。
+- 影响：手工推送卡死可强杀重来；但**无人值守的定时发布会被挂住直到被杀死**，等于每晚静默失败——比报错更危险，因为它不产出任何失败日志。
+- 防复发机制：① 推送一律带 `-c http.version=HTTP/1.1`（绕开 HTTP/2 假死）；② 同时设 `-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30`，让"无数据"在 30 秒内主动失败而不是无限等；③ 二者写进 `retro_publish.sh` 的 `PUSH_OPTS`，不依赖人工记得加；④ 判定口径："上传完成 + 无回包"一律先按本坑处理，不得先怀疑网络或凭据。
+- 证据：2026-12-10 ITLT095 终端原文 `remote: Resolving deltas: 100% (10/10), completed with 10 local objects.` 之后无任何输出、窗口标题「未响应」；同机另一次在 `8cbbd97..d8d1eb1` 快进后同一位置卡死。
+- 关联：P-072、P-081、P-084、ADR-043
+- 状态：已修复（`retro_publish.sh` 增加 `PUSH_OPTS`，本批提交；待发布路径实测验证）

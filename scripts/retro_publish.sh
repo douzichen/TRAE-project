@@ -271,6 +271,9 @@ fi
 #   故第 2 次前先 fetch + rebase 到 origin/main（只动本地未推的 daily-retro 提交），再推。
 echo "[RETRO-PUB] pushing to origin main"
 PROXY=$(git config --get trae.proxy 2>/dev/null || true)
+# HTTP/2 经代理时会在"对象上传完成"后假死：服务端已收到、客户端等不到回包，命令永久挂住
+# （2026-12-10 ITLT095 实测，两次同点卡死）。强制 HTTP/1.1 ＋ 低速 30s 主动失败，避免挂死。P-085
+PUSH_OPTS="-c http.version=HTTP/1.1 -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30"
 attempt=0
 pushed=0
 rebase_failed=0
@@ -293,10 +296,10 @@ while [ "$attempt" -lt 2 ]; do
   fi
   if [ "$attempt" -eq 2 ] && [ -n "$PROXY" ]; then
     echo "[RETRO-PUB] using proxy $PROXY"
-    GIT_TERMINAL_PROMPT=0 git -c http.proxy="$PROXY" push --no-verify origin main
+    GIT_TERMINAL_PROMPT=0 git $PUSH_OPTS -c http.proxy="$PROXY" push --no-verify origin main
     push_rc=$?
   else
-    GIT_TERMINAL_PROMPT=0 git push --no-verify origin main
+    GIT_TERMINAL_PROMPT=0 git $PUSH_OPTS push --no-verify origin main
     push_rc=$?
   fi
   if [ "$push_rc" -eq 0 ]; then
