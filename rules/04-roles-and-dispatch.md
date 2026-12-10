@@ -67,6 +67,7 @@
 - **接入方式**：HTTPS 匿名 clone，`GIT_TERMINAL_PROMPT=0`。公开仓库无法阻止任意第三方 fork 或开 PR，本条约束的是自愿配合验证的 Agent。
 - **交付要求**：D-5 须写"未推送"，并附任务前后 `git ls-remote origin` 的 HEAD/分支快照；主 Agent 以此核验，不只听自述。
 - **写入权**：仅主 Agent。外部 Agent 确需写入时，须用户单独授权并记 ADR，否则视为违规。
+- **每日复盘发布例外（2026-12-10，用户明确授权，见 [ADR-043](../docs/adr/ADR-043-daily-retro-publish-path.md)）**：验证型 Agent 可将**自己的每日复盘报告**写入 `daily-retro/<YYYY-MM-DD>/<机器>-<agent>.md` 并推送到该路径；这是只读边界上的唯一写入例外，**仅限该目录**——`rules/`、`scripts/`、`AGENTS.md`、`PITFALLS.md`、`docs/` 其余任何路径仍禁写禁推。推送须经 `scripts/retro_publish.sh` 守卫（只暂存该目录），每台机同一时刻只允许一名发布者执行。本例外不放宽凭据红线：不得新配 deploy key / token / `gh auth login`，只能用用户本机既有 GCM 凭据。沙箱定时复盘不具备推送凭据，其产物不作为该目录来源。
 - **外部 Agent 本地原始层（[ADR-024](../docs/adr/ADR-024-external-agent-instruction-observation.md) 扩展，2026-11-21 起，试用期至 2026-12-21）**：经该 ADR 授权，A/B 档外部 Agent 可在其**自身副本内**记本地未追踪原始层文件（等价 `.local/instruction-log.md`，`.gitignore` 收录 `.local/` 不入库不推送）——原话仅落该文件，提炼层一律脱敏转述（[rules/08](08-alignment-and-versioning.md)），禁止把原话写入任何入库文件或交付正文；禁 `git add -f .local/`，其余 push/上传/凭据禁令照旧（上文），除原始层文件外禁写任何文件。观察结果仅以**脱敏候选**（固定格式见 [docs/AGENT-ADAPTER.md](../docs/AGENT-ADAPTER.md) 第七节）经 D-4 回传，无权写 [rules/01](01-user-profile.md)，候选不得直接入册；C 档（无终端/会话即弃）声明「原始层不适用，降级为会话内观察」，降级须声明不得假装执行。本条豁免仅及上述本地未追踪文件，「写入口唯一」（上文）不因此放宽。
 - **不参与并行**：外部 Agent 不认领 `docs/CLAIMS.md`，不触发并发协议（[13](13-concurrency-and-lifecycle.md)）；其副本分叉不影响主线。
 

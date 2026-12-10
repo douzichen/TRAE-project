@@ -83,6 +83,7 @@
 - docs/adr/ADR-031-tool-path-judgement.md
 - docs/adr/ADR-032-customer-data-landing.md
 - docs/adr/ADR-033-precipitation-dispatch-and-mirror.md
+- docs/adr/ADR-043-daily-retro-publish-path.md
 - rules/03-skill-sync.md
 - rules/06-quality.md
 - rules/08-alignment-and-versioning.md
