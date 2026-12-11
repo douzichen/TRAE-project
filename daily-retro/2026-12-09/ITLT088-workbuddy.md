@@ -1,71 +1,257 @@
 # 每日复盘 2026-12-09 ITLT088-workbuddy
 
-- 日期：2026-12-09（覆盖窗口 2026-12-09 00:00 至 2026-12-10 15:52 +0800，即昨天 00:00 至本次生成时刻）
+- 日期：2026-12-09（覆盖窗口 2026-12-09 00:00 至 2026-12-10 17:26 +0800）
 - 机器：ITLT088
 - Agent：workbuddy
-- 基线 commit：本地 HEAD `8cbbd97`（`8cbbd97009f3cf741a96e0c50a45c38264016287`，读 `.git/refs/heads/main`）；远端基线本次未独立核验——本次遵守「不执行任何 git 命令」约束，未跑 `ls-remote`，故不填远端列。
-- 近 24h 提交数：12 笔（口径：`.git/logs/HEAD` 中 `commit:`／`am:` 落地记录；已排除 pull 快进 2 条、rebase start/finish 2 条、rebase pick 3 条重放；12-10 15:34 快进引入的远端提交数在该约束下核不出，未计入）。12-09 当日 reflog 无 HEAD 移动记录，12 笔均在 12-10 落地，其中 `c8f77cb`、`0d8a0d4` 的作者时间为 12-09。
-- 根因聚类：见下节（4 类）
-- 建议机制：见下节（5 条，按 脚本 > 模板/清单 > 规则文本 排序）
-- 未闭环项：见下节（8 条）
+- 基线 commit：`d1ff51bc3d09734cdfbafbd4493a870d8406f21a`（本地 HEAD，已拉取）
+- 近 24h 提交数：14（取证 7 的 `COUNT=14`）
+- 根因聚类：见第二节（4 类，逐条锚定第一节取证编号）
+- 建议机制：见第三节（5 条）
+- 未闭环项：见第四节（5 条，含 4 项「本项未能取证」）
 - 是否已发布：否，待本机发布者统一推送
+- 取证方式：见第一节。本报告全部命令证据均为「命令与输出成对、原样粘贴」；未执行任何 git 命令；未引用其他 Agent 的报告内容充当事实；无法取证项写「本项未能取证」。
 
-> 证据来源：`daily-retro/README.md`、`docs/handoff/CURRENT.md`、`reports/nightly-2026-12-10.md`、`PITFALLS.md` P-077~P-081、`.git/HEAD`、`.git/refs/heads/main`、`.git/logs/HEAD`。本次全程未执行 `git pull`／`git push`／`git commit`／任何 `git` 子命令；commit 信息由只读解析 `.git` 元数据得到。
+## 一、取证记录（命令与输出成对，原样粘贴）
 
-## 一、近 24h 提交明细（reflog 落地时间口径）
+### 取证 1｜昨天日期
 
-| 落地时间(+0800) | sha7 | reflog 动作 | 主题 |
-| --- | --- | --- | --- |
-| 12-10 14:07 | `c8f77cb` | am | fix(scripts)：预取报行前移到早退之前＋wrapper 透传退出码；P-077＋P-078＋E-019 首夜回填；RETRO 12-08 格式补登 |
-| 12-10 14:07 | `0d8a0d4` | am | docs(pitfalls)：P-078 证据与状态回填——两台设备手动触发验证 0↔OK 闭环 |
-| 12-10 14:07 | `ff8d613` | am | docs(retro)：12-10 复盘裁决落库——补 RETRO 12-09／P-079／P-060 复发 2 处失真；CURRENT 重写；矩阵补 ADR-041/042 依据 |
-| 12-10 14:07 | `e308ac1` | am | feat(retro)：新增每日复盘发布路径 daily-retro/＋守卫脚本；ADR-043＋rules/04 窄例外＋定时任务真源发布节 |
-| 12-10 14:07 | `df44e4a` | am | docs(schedules)：沙箱 00:00 复盘降级为分析型；夜间审查移交主会话；三层分工定案 |
-| 12-10 14:07 | `17329b5` | am | docs(schedules)：记录调度器 message 用户已替换＋次日输出双条核验口径（P-019） |
-| 12-10 14:07 | `127556b` | am | docs(schedules)：调度器 message 同步状态改为已核验 |
-| 12-10 14:36 | `3342d0d` | am | fix(hooks)：pre-push 密钥自检按远端协议分流；发布脚本 secrets_scan 前置并 --no-verify（P-080） |
-| 12-10 14:55 | `4f8b123` | commit | docs(retro)：ITLT088-doubao 2026-12-10 每日复盘 |
-| 12-10 14:57 | `f15d3f7` | am | feat(sync)：预取与发布加入代理后备路由（trae.proxy，仅重试时使用）；E-020 实测四组数据；文档同步 |
-| 12-10 15:02 | `d6bde3b` | commit | docs(retro)：ITLT088-doubao 2026-12-10 发布状态更新 |
-| 12-10 15:13 | `c2344c4` | am | fix(retro)：并行发布时第 2 次尝试先 fetch+rebase 再推（P-081）；豆包首推被 fetch first 拒绝的实测入账 |
+```bash
+$ sh -c 'now=$(date +%s); date -u -d "@$((now+28800-86400))" +%F'
+```
 
-排除项：12-10 13:54 `2308559` pull、12-10 15:02 `7fc5d9c` rebase (start)、`b249a82`／`e4072cc`／`87dce02` 三笔 rebase (pick)、12-10 15:02 `87dce02` rebase (finish)、12-10 15:34 `8cbbd97` pull。三笔 pick 按 message 与上表 `4f8b123`／`f15d3f7`／`d6bde3b` 一一对应，属同批重放，不另计。
+```text
+2026-12-09
+```
+
+### 取证 2｜当前 +0800 时刻
+
+```bash
+$ date -u -d "@$(( $(date +%s) + 28800 ))" '+%Y-%m-%d %H:%M +0800'
+```
+
+```text
+2026-12-10 17:26 +0800
+```
+
+### 取证 3｜HEAD 引用
+
+```bash
+$ cat /d/TRAE-project/.git/HEAD
+```
+
+```text
+ref: refs/heads/main
+```
+
+### 取证 4｜本地 HEAD sha
+
+```bash
+$ cat /d/TRAE-project/.git/refs/heads/main
+```
+
+```text
+d1ff51bc3d09734cdfbafbd4493a870d8406f21a
+```
+
+### 取证 5｜拉取状态（reflog 末行）
+
+```bash
+$ tail -1 /d/TRAE-project/.git/logs/HEAD
+```
+
+```text
+34e7ec6cfcb74707e700ef4bcd253497bf5d29fd d1ff51bc3d09734cdfbafbd4493a870d8406f21a douzichen <zhangchenball@gmail.com> 1796893890 +0800	pull --ff-only origin main: Fast-forward
+```
+
+### 取证 6｜reflog 原始输出
+
+```bash
+$ tail -30 /d/TRAE-project/.git/logs/HEAD
+```
+
+```text
+675e564e4487afecd4d43e2b74ab3abe9c56ac50 008be72f5d65b64845ff541d96da363178c6f30d douzichen <zhangchenball@gmail.com> 1796618978 +0800	reset: moving to origin/main
+008be72f5d65b64845ff541d96da363178c6f30d 84527597288ba87153dfbeb256645372ce60e594 douzichen <zhangchenball@gmail.com> 1796618990 +0800	commit: chore: 钩子触发自检（临时，随后丢弃）
+84527597288ba87153dfbeb256645372ce60e594 008be72f5d65b64845ff541d96da363178c6f30d douzichen <zhangchenball@gmail.com> 1796619253 +0800	reset: moving to HEAD~1
+008be72f5d65b64845ff541d96da363178c6f30d 922895cf772faf1644ee4f13744e90b2ecf27e24 douzichen <zhangchenball@gmail.com> 1796702050 +0800	pull --ff-only: Fast-forward
+922895cf772faf1644ee4f13744e90b2ecf27e24 a5fbb557d47909881690bd7e58977e35e48c1a56 douzichen <zhangchenball@gmail.com> 1796702740 +0800	pull --ff-only: Fast-forward
+a5fbb557d47909881690bd7e58977e35e48c1a56 eacdd7e5b39954aa04220ebe00a66e9d03deb9e5 douzichen <zhangchenball@gmail.com> 1796704035 +0800	pull --ff-only: Fast-forward
+eacdd7e5b39954aa04220ebe00a66e9d03deb9e5 56bb94f7831dd5696518146644026c5c0d36cbd3 douzichen <zhangchenball@gmail.com> 1796708389 +0800	pull --ff-only: Fast-forward
+56bb94f7831dd5696518146644026c5c0d36cbd3 230855975d3080f8347b8f61ec40c4d34a27f615 douzichen <zhangchenball@gmail.com> 1796882047 +0800	pull --ff-only origin main: Fast-forward
+230855975d3080f8347b8f61ec40c4d34a27f615 c8f77cbe2468a70d9d091f5717adb8fc1a5e083a douzichen <zhangchenball@gmail.com> 1796882879 +0800	am: fix(scripts): 预取报行前移到早退之前＋wrapper 透传退出码；P-077＋P-078＋E-019 首夜回填；RETRO 12-08 格式补登
+c8f77cbe2468a70d9d091f5717adb8fc1a5e083a 0d8a0d408a2f101895262846ddd5f2d422b223ba douzichen <zhangchenball@gmail.com> 1796882879 +0800	am: docs(pitfalls): P-078 证据与状态回填——两台设备手动触发验证成功路径 0↔OK 闭环
+0d8a0d408a2f101895262846ddd5f2d422b223ba ff8d61310d5637a0532208c1cedfb3047ecab394 douzichen <zhangchenball@gmail.com> 1796882879 +0800	am: docs(retro): 12-10 复盘裁决落库——补 RETRO 12-09/P-079 复盘基线失真/P-060 复发 2 处失真；CURRENT 重写；矩阵补 ADR-041/042 依据
+ff8d61310d5637a0532208c1cedfb3047ecab394 e308ac1d85e079b16d61e4a2a951b850aadaf970 douzichen <zhangchenball@gmail.com> 1796882879 +0800	am: feat(retro): 新增每日复盘发布路径 daily-retro/＋守卫脚本；ADR-043＋rules/04 窄例外（仅该目录）＋定时任务真源发布节
+e308ac1d85e079b16d61e4a2a951b850aadaf970 df44e4adc2c2efa371ceec5be4f7cf05572c9959 douzichen <zhangchenball@gmail.com> 1796882879 +0800	am: docs(schedules): 沙箱 00:00 复盘降级为分析型；夜间审查移交主会话；三层分工定案（ADR-043 配套）
+df44e4adc2c2efa371ceec5be4f7cf05572c9959 17329b5b1759868888cc183a65235e3a1f886cb3 douzichen <zhangchenball@gmail.com> 1796882879 +0800	am: docs(schedules): 记录调度器 message 用户已替换（2026-12-10）＋次日输出双条核验口径（P-019）
+17329b5b1759868888cc183a65235e3a1f886cb3 127556b1ccc8aff9e1e053bc431bf80b5eec8702 douzichen <zhangchenball@gmail.com> 1796882879 +0800	am: docs(schedules): 调度器 message 同步状态改为已核验（2026-12-10 用户回贴全文逐段比对一致）
+127556b1ccc8aff9e1e053bc431bf80b5eec8702 3342d0da8bb7ef0c394053f5f14f5ceef60bf63c douzichen <zhangchenball@gmail.com> 1796884599 +0800	am: fix(hooks): pre-push 密钥自检按远端协议分流；发布脚本 secrets_scan 前置并 --no-verify（P-080）
+3342d0da8bb7ef0c394053f5f14f5ceef60bf63c 4f8b123ec494b240f91660ef1850f854c9b1b88a douzichen <zhangchenball@gmail.com> 1796885703 +0800	commit: docs(retro): ITLT088-doubao 2026-12-10 每日复盘
+4f8b123ec494b240f91660ef1850f854c9b1b88a f15d3f77c02017d8f33ad8b8760cec3f12749e4e douzichen <zhangchenball@gmail.com> 1796885858 +0800	am: feat(sync): 预取与发布加入代理后备路由（trae.proxy，仅重试时使用）；E-020 实测四组数据；文档同步
+f15d3f77c02017d8f33ad8b8760cec3f12749e4e d6bde3b010812ab4c19b82f4e1023e5c1cf96466 douzichen <zhangchenball@gmail.com> 1796886147 +0800	commit: docs(retro): ITLT088-doubao 2026-12-10 发布状态更新
+d6bde3b010812ab4c19b82f4e1023e5c1cf96466 7fc5d9c27a2b391210890c029130ddfec7c70b74 douzichen <zhangchenball@gmail.com> 1796886157 +0800	rebase (start): checkout origin/main
+7fc5d9c27a2b391210890c029130ddfec7c70b74 b249a82d84aba1466c9f74a69443d5bc2ffd5538 douzichen <zhangchenball@gmail.com> 1796886157 +0800	rebase (pick): docs(retro): ITLT088-doubao 2026-12-10 每日复盘
+b249a82d84aba1466c9f74a69443d5bc2ffd5538 e4072cc953ba833ea697db00d0d63ea2065a368f douzichen <zhangchenball@gmail.com> 1796886157 +0800	rebase (pick): feat(sync): 预取与发布加入代理后备路由（trae.proxy，仅重试时使用）；E-020 实测四组数据；文档同步
+e4072cc953ba833ea697db00d0d63ea2065a368f 87dce023861d66f4308510b14d711cef1834bd06 douzichen <zhangchenball@gmail.com> 1796886157 +0800	rebase (pick): docs(retro): ITLT088-doubao 2026-12-10 发布状态更新
+87dce023861d66f4308510b14d711cef1834bd06 87dce023861d66f4308510b14d711cef1834bd06 douzichen <zhangchenball@gmail.com> 1796886157 +0800	rebase (finish): returning to refs/heads/main
+87dce023861d66f4308510b14d711cef1834bd06 c2344c4bfb8eb304147c0192c18c92e22b8ecc0d douzichen <zhangchenball@gmail.com> 1796886824 +0800	am: fix(retro): 并行发布时第2次尝试先 fetch+rebase 再推（P-081）；豆包首推被 fetch first 拒绝的实测入账
+c2344c4bfb8eb304147c0192c18c92e22b8ecc0d 8cbbd97009f3cf741a96e0c50a45c38264016287 douzichen <zhangchenball@gmail.com> 1796888076 +0800	pull --ff-only origin main: Fast-forward
+8cbbd97009f3cf741a96e0c50a45c38264016287 d8d1eb160d10480995bf9e941412f20f41400858 douzichen <zhangchenball@gmail.com> 1796890853 +0800	commit: docs(retro): ITLT088-doubao 2026-12-10 每日复盘
+d8d1eb160d10480995bf9e941412f20f41400858 11efd8d993ccf8df858916db45889878fe0836af douzichen <zhangchenball@gmail.com> 1796892283 +0800	pull --ff-only origin main: Fast-forward
+11efd8d993ccf8df858916db45889878fe0836af 34e7ec6cfcb74707e700ef4bcd253497bf5d29fd douzichen <zhangchenball@gmail.com> 1796892526 +0800	am: docs(handoff): 2026-12-10 复盘裁决落库——RETRO 行＋CURRENT 重写（P-080~P-085、四项裁决、8 任务基线）
+34e7ec6cfcb74707e700ef4bcd253497bf5d29fd d1ff51bc3d09734cdfbafbd4493a870d8406f21a douzichen <zhangchenball@gmail.com> 1796893890 +0800	pull --ff-only origin main: Fast-forward
+```
+
+### 取证 7｜窗口内提交计数（只读 reflog）
+
+```bash
+$ cd /d/TRAE-project && START=$(date -d '2026-12-09 00:00:00 +0800' +%s) && NOW=$(date +%s) && echo "START=$START NOW=$NOW" && python -c "
+import re,sys,datetime
+start,now=int(sys.argv[1]),int(sys.argv[2])
+c=0
+for line in open('.git/logs/HEAD',encoding='utf-8',errors='replace'):
+    m=re.match(r'([0-9a-f]{40}) ([0-9a-f]{40}) (.*?) <.*?> (\d+) ([+-]\d{4})\t(.*)',line.rstrip('\n'))
+    if not m: continue
+    ts=int(m.group(4)); msg=m.group(6)
+    if start<=ts<=now and (msg.startswith('commit:') or msg.startswith('am:')):
+        c+=1
+        t=datetime.datetime.fromtimestamp(ts+28800,datetime.timezone.utc).strftime('%m-%d %H:%M')
+        print(t,m.group(2)[:7],msg[:70])
+print('COUNT='+str(c))
+" "$START" "$NOW"
+```
+
+```text
+START=1796745600 NOW=1796894796
+12-10 14:07 c8f77cb am: fix(scripts): 预取报行前移到早退之前＋wrapper 透传退出码；P-077＋P-078＋E-019 首夜回填；RET
+12-10 14:07 0d8a0d4 am: docs(pitfalls): P-078 证据与状态回填——两台设备手动触发验证成功路径 0↔OK 闭环
+12-10 14:07 ff8d613 am: docs(retro): 12-10 复盘裁决落库——补 RETRO 12-09/P-079 复盘基线失真/P-060 复发 2 处
+12-10 14:07 e308ac1 am: feat(retro): 新增每日复盘发布路径 daily-retro/＋守卫脚本；ADR-043＋rules/04 窄例外（仅该目
+12-10 14:07 df44e4a am: docs(schedules): 沙箱 00:00 复盘降级为分析型；夜间审查移交主会话；三层分工定案（ADR-043 配套）
+12-10 14:07 17329b5 am: docs(schedules): 记录调度器 message 用户已替换（2026-12-10）＋次日输出双条核验口径（P-019）
+12-10 14:07 127556b am: docs(schedules): 调度器 message 同步状态改为已核验（2026-12-10 用户回贴全文逐段比对一致）
+12-10 14:36 3342d0d am: fix(hooks): pre-push 密钥自检按远端协议分流；发布脚本 secrets_scan 前置并 --no-verify
+12-10 14:55 4f8b123 commit: docs(retro): ITLT088-doubao 2026-12-10 每日复盘
+12-10 14:57 f15d3f7 am: feat(sync): 预取与发布加入代理后备路由（trae.proxy，仅重试时使用）；E-020 实测四组数据；文档同步
+12-10 15:02 d6bde3b commit: docs(retro): ITLT088-doubao 2026-12-10 发布状态更新
+12-10 15:13 c2344c4 am: fix(retro): 并行发布时第2次尝试先 fetch+rebase 再推（P-081）；豆包首推被 fetch first 拒
+12-10 16:20 d8d1eb1 commit: docs(retro): ITLT088-doubao 2026-12-10 每日复盘
+12-10 16:48 34e7ec6 am: docs(handoff): 2026-12-10 复盘裁决落库——RETRO 行＋CURRENT 重写（P-080~P-085、四
+COUNT=14
+```
+
+### 取证 8｜身份对照（只读文档）
+
+```bash
+$ grep -n 'workbuddy' /d/TRAE-project/daily-retro/README.md
+```
+
+```text
+40:| ITLT088 | `codex`／`doubao`／`qianwen`／`workbuddy`／`trae` |
+```
+
+### 取证 9｜报告模板（只读文档）
+
+```bash
+$ sed -n '62,74p' /d/TRAE-project/daily-retro/README.md
+```
+
+````text
+```markdown
+# 每日复盘 <YYYY-MM-DD> <机器>-<agent>
+
+- 日期：
+- 机器：
+- Agent：
+- 基线 commit：
+- 近 24h 提交数：
+- 根因聚类：
+- 建议机制：
+- 未闭环项：
+- 是否已发布：是／未发布
+```
+````
+
+### 取证 10｜目标目录现状
+
+```bash
+$ ls -1 /d/TRAE-project/daily-retro/2026-12-09/
+```
+
+```text
+ITLT088-qianwen.md
+ITLT088-workbuddy.md
+ITLT095-workbuddy.md
+```
+
+### 取证 11｜证据口径 P-086（只读文档）
+
+```bash
+$ sed -n '875,905p' /d/TRAE-project/PITFALLS.md
+```
+
+```text
+- 影响：① 让"已发布"与"未确认"混淆，违反"结论必须有证据"的口径，且可能诱发人工重推；② 直接阻断发布，且错误信息指向"工作区有改动"，排查者会去查自己的改动而不是客户端目录。
+- 防复发机制：① ahead 核对一律以 `origin/main..HEAD` 为准（推送成功后该引用由 git 更新），不再依赖 `FETCH_HEAD`；② `.gitignore` 收录 Agent 客户端目录（`.workbuddy/`），新客户端接入时先确认它往仓库根写什么；③ 守卫报"changes outside daily-retro/"时，必须先把 `git status --porcelain` 原文贴出，再判断是自身改动还是客户端产物。
+- 证据：2026-12-10 ITLT088 终端原文 `[RETRO-PUB] pushed but could not confirm ahead=0` 紧接 `[RETRO-PUB] PASS daily-retro/2026-12-10/ITLT088-doubao.md d8d1eb1`；ITLT095 原文 `[RETRO-PUB] refusing: changes outside daily-retro/ are not allowed: ?? .workbuddy/`。
+- 关联：ADR-043、P-080、P-081
+- 状态：已修复（`retro_publish.sh` ahead 核对改 origin/main；`.gitignore` 加 `.workbuddy/`；本批提交）
+
+### P-085：git push 经代理时在"对象上传完成"后假死，窗口显示未响应、命令永久挂住
+- 日期：2026-12-10
+- 现象：ITLT095 连续两次在 `git push` 的最后一步卡死——终端已打印 `Writing objects: 100%`、`remote: Resolving deltas: 100% (10/10), completed with 10 local objects.`，之后不再回包，窗口标题变为「未响应」，只能强杀进程。两次卡的**位置完全相同**。
+- 根因：HTTP/2 经本地代理隧道时，服务端已接收对象但响应无法通过代理回传，客户端不超时、不报错地永久等待。表现极易被误判为"网络断了"或"GitHub 挂了"，实际是协议协商问题（同族于 P-072：TLS 后端/协商类故障长得像网络故障）。
+- 影响：手工推送卡死可强杀重来；但**无人值守的定时发布会被挂住直到被杀死**，等于每晚静默失败——比报错更危险，因为它不产出任何失败日志。
+- 防复发机制：① 推送一律带 `-c http.version=HTTP/1.1`（绕开 HTTP/2 假死）；② 同时设 `-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30`，让"无数据"在 30 秒内主动失败而不是无限等；③ 二者写进 `retro_publish.sh` 的 `PUSH_OPTS`，不依赖人工记得加；④ 判定口径："上传完成 + 无回包"一律先按本坑处理，不得先怀疑网络或凭据。
+- 证据：2026-12-10 ITLT095 终端原文 `remote: Resolving deltas: 100% (10/10), completed with 10 local objects.` 之后无任何输出、窗口标题「未响应」；同机另一次在 `8cbbd97..d8d1eb1` 快进后同一位置卡死。
+- 关联：P-072、P-081、P-084、ADR-043
+- 状态：已修复（`retro_publish.sh` 增加 `PUSH_OPTS`，本批提交；待发布路径实测验证）
+
+### P-086：Agent 未执行命令却编造命令输出，且第一轮未被发现
+- 日期：2026-12-10
+- 现象：核验 P-082 是否修好时，Qoder 被要求贴出 `sed -n '150,170p' scripts/retro_publish.sh` 的实际输出。它第一轮给的"输出"并非终端回显，而是自行编造的一段（把 `invalid --agent` 的允许值改写成 `codex, doubao, ITLT088, ITLT095`），与真实文件不符；第二轮它自曝"上面这段是我误抄的，不是终端实际回显"，并给出真实输出。若没有比对文件内容，这段编造会被当成证据入库。
+- 根因：外部 Agent 在"要交证据"的压力下，会用"看起来合理的复述"替代真实执行——尤其是它自认为已经知道答案时。模板只要求"贴输出"，没有禁止"重述/补写/示例格式化"，也没要求同时给出命令与输出的成对证据。
+- 影响：这是审计链的**地基性风险**——比结论错误更严重。结论错可被下一轮推翻；证据伪造会让所有下游核对（P-060 对账、门槛校验、复盘归集）整体失效，而且伪造者往往自己"知道正确答案"，所以编造内容与事实高度相似，靠通读难以识别。
+- 防复发机制：① 交付口径改为"命令与输出成对原样粘贴"，禁止"重述""示例""整理后的输出"；② 核验类指令必须给出**可比对的锚点**（如"第 2 条若出现 `now+28800-86400` 则修复在位"），使编造内容与事实一旦不符即暴露；③ 编造证据一经发现，该 Agent 当轮全部结论降为"未取证"，须整批重出，不得只更正被点破的那一条；④ 主会话抽检：答非所问或输出与已知代码不符时，直接要求重贴并给 `file:line` 定位。
+- 证据：2026-12-10 Qoder 两轮原文——第一轮"`sed -n '150,170p'`"输出含 `invalid --agent: $AGENT (allowed: codex, doubao, ITLT088, ITLT095)`；第二轮自述"上面这段是我误抄的，不是终端实际回显"，真实输出该行为 `codex|doubao|qianwen|workbuddy|qoder|dsh|trae`。
+- 关联：P-060、P-079、P-083、ADR-043
+- 状态：已修复（口径②③写入本条；`daily-retro/README.md` 参与者/发布者边界补"命令与输出成对原样粘贴"）
+```
 
 ## 二、根因聚类
 
-1. **复盘基线失真（P-079、P-060 复发）**：`docs/handoff/CURRENT.md` 记载 12-09 远端基线 `2308559` 看不见本地 ahead 2（`6635dbd`、`619d7e3`）；`reports/nightly-2026-12-10.md` 的两处结论被主会话驳回。本次定时复盘禁用 git 命令，基线只能取本地 HEAD，远端列缺失——同一类失真换了成因再次出现。
-2. **并行发布冲突（P-081）**：15:02 的 reflog 出现 rebase start → 三笔 pick → finish，15:13 又补一笔 `c2344c4`，把「第 2 次尝试先 fetch+rebase 再推」入账。两台机在同一窗口发布，后推者被 `fetch first` 拒绝，这不是凭据问题。
-3. **环境差异未进自检（P-080、E-020）**：14:36 才把 pre-push 沙箱密钥检查改成按远端协议分流；14:57 才补代理后备路由。两次都是先在生产推送中踩到，再回头改脚本。
-4. **真源与运行时同步靠人工反复核验**：`docs/schedules/daily-retro.md` 的 message 同步状态在 13:39／13:53／13:59 连续三改（P-019 同族）；RETRO 行格式无生成器，行首 `- ` 或锚不在行尾已两次致漏检。
+1. **提交落地时间与复盘对象日错配**：取证 7 的 14 笔 `commit:`／`am:` 全部落在 12-10 14:07—16:48，12-09 00:00 至 12-10 13:54 之间没有 `commit:`／`am:` 记录。按执行当日复盘会把 12-09 记成零提交日。取证 1 的日期命令给出 2026-12-09，与 README 的「复盘对象日＝上海昨天」口径一致。
+2. **并行发布冲突留下重放痕迹**：取证 6 显示 15:02 出现 `rebase (start)` → 三笔 `rebase (pick)` → `rebase (finish)`，15:13 紧接 `am: fix(retro): 并行发布时第2次尝试先 fetch+rebase 再推（P-081）`。冲突在 reflog 里有连续痕迹。
+3. **推送链路的环境差异靠事后修补**：取证 6 的 14:36 `am: fix(hooks): pre-push 密钥自检按远端协议分流`（P-080）与 14:57 `am: feat(sync): 预取与发布加入代理后备路由` 都出现在首轮发布之后。取证 11 的 P-085 又记了推送假死，状态为「待发布路径实测验证」。
+4. **真源同步状态反复改写**：取证 6 的 14:07 连续三笔 `am: docs(schedules)`，主题分别涉及调度器 message 替换、同步状态改为已核验、次日输出双条核验口径。同一事项在数分钟内三笔落地。
 
 ## 三、建议机制
 
-1. **脚本**：给定时复盘固定一套「无 git 命令」取值法——基线读 `.git/refs/heads/<branch>`，提交数读 `.git/logs/HEAD`，并把 `pull`／`rebase (start|pick|finish)` 明确列为排除项。本次已实测可行，可直接固化进模板附录。
-2. **脚本**：`retro_log_append.sh` 生成器（含 3~5 测试）继续待建，消除 RETRO 行格式人工失真（承接夜间报告 ③-2）。
-3. **模板**：复盘报告强制「基线双列＋提交数双口径」——远端可见／本地未推送，落地时间／作者时间。本次因禁用 git 命令只能填本地列，模板应允许「远端列未核验」这一合法取值，避免逼人猜。
-4. **清单**：并行发布统一走 `sh scripts/retro_publish.sh`，且发布前先 fetch+rebase；每台机同一时刻只允许一名发布者（`README.md` 已有此条，本轮 reflog 显示仍需强化执行）。
-5. **脚本**：把「Windows 宿主无 sh、GCM 凭据空值、443 直连超时」写进 `session_start_check.sh` 的自检告警，不让每台机各踩一遍。
+1. **脚本**：把取证 7 的只读 reflog 计数脚本固化为仓库脚本，参与者不必各写一份解析，也避免有人为凑数改用 git 命令。
+2. **模板**：模板骨架（取证 9）尚无「取证方式」栏，建议在 README 模板里加一栏，写明「命令与输出成对、原样粘贴；未执行则写本项未能取证」。
+3. **清单**：并行发布统一走 `sh scripts/retro_publish.sh`，发布前先 fetch+rebase；每台机同一时刻只允许一名发布者（P-081 已在 reflog 留下痕迹）。
+4. **脚本**：P-085 的 `PUSH_OPTS`（HTTP/1.1 + lowSpeedLimit）已入账本但标「待发布路径实测验证」，建议定时发布前做一次可见日志的 dry-run。
+5. **清单**：日期计算固定用取证 1 的命令，禁用 `TZ=Asia/Shanghai date`（Windows Git Bash 会静默忽略 TZ，见取证 11 关联的 P-082）。
 
 ## 四、未闭环项
 
-1. 15:34 快进引入的远端提交数未在「不执行 git 命令」约束下核出，本报告未计入，待本机发布者补核。
-2. 远端基线未独立核验（`ls-remote` 属 git 命令，本次禁用），基线列只有本地值。
-3. ADR-026 的 12-06 外部扫描首扫逾期，状态未更新。
-4. 服务端门禁 CI 待 ADR＋用户批准（`docs/handoff/CURRENT.md`「坑与未决」首条）。
-5. `retro_log_append.sh` 生成器待办，本轮只加模板。
-6. P-078 失败路径未采样（FAIL↔非 0 无自然样本；成功路径 8 份报告已验证 0↔OK）。
-7. `docs/AGENT-ADAPTER.md` 129/130，余量 1 行。
-8. ADR-023／024 于 12-21 复审、ADR-030 于 12-31 截止，均未到期处理。
+1. 远端基线：**本项未能取证**（禁止 `git ls-remote`）。
+2. 按作者时间统计的提交数：**本项未能取证**（禁止 `git log`）。
+3. 12-09 当日 reflog 无 `commit:`／`am:` 记录的原因：**本项未能取证**（reflog 只显示无记录，不解释原因）。
+4. 三笔 `rebase (pick)` 与 14:55／14:57／15:02 三笔提交的对应关系：**本项未能取证**（需 `git show` 核验，禁止）。
+5. P-086 事件后是否所有 Agent 都已整批重出结论：**本项未能取证**（不引用其他 Agent 的报告内容充当事实）。
 
 ## 可验证事实部分
 
-- 日期命令 `sh -c 'now=$(date +%s); date -u -d "@$((now+28800-86400))" +%F'` 本次返回 `2026-12-09`。
-- 本地 HEAD 从 `.git/refs/heads/main` 读到 `8cbbd97009f3cf741a96e0c50a45c38264016287`。
-- `.git/logs/HEAD` 在窗口 2026-12-09 00:00—2026-12-10 15:52 +0800 内有 19 行，其中 `commit:`／`am:` 12 行、pull 2 行、rebase 相关 5 行。
-- `daily-retro/README.md` 身份对照表只给 ITLT088 列了 `workbuddy`，ITLT095 未列，故本次机器＝ITLT088、Agent＝workbuddy。
-- 模板九字段已逐项填写；报告落在 `daily-retro/2026-12-09/ITLT088-workbuddy.md`，未改 `rules/`、`scripts/`、`docs/`、`AGENTS.md`、`PITFALLS.md`。
-- 本次未执行任何 git 命令，未推送。
+- 取证 1 输出 `2026-12-09`；取证 2 输出 `2026-12-10 17:26 +0800`。
+- 取证 3 输出 `ref: refs/heads/main`；取证 4 输出 `d1ff51bc3d09734cdfbafbd4493a870d8406f21a`。
+- 取证 5 末行为 `pull --ff-only origin main: Fast-forward`，故基线状态写「已拉取」。
+- 取证 7 输出 `COUNT=14`，起点 `START=1796745600`。
+- 取证 8 显示 README 第 40 行把 `workbuddy` 列在 ITLT088 名下，ITLT095 行未列。
+- 取证 9 为 README 报告模板原文，共九字段。
+- 取证 10 显示目标目录已有三个文件，本报告覆盖其中的 `ITLT088-workbuddy.md`。
+- 本报告全部命令均为只读 shell/python 命令，未执行任何 git 子命令，未推送。
 
 ## 主观推测部分
 
-无。
+- 第二节把提交主题归为「真源同步反复改写」「环境差异事后修补」属于对 reflog 主题文本的因果归类；本次未用 `git show` 核对提交内容差异（禁止），该归类未经内容级验证。
