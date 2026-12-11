@@ -19,7 +19,7 @@
   2. ADR-026 已过期 5 天，状态未更新。
   3. ADR-023/024 到期复审剩 10 天；ADR-030/033 剩 20 天。
   4. 全局 credential.helper 失效路径未修复（属 workbuddy 托管配置，发布者不越权改全局）。
-- 是否已发布：（发布后如实填写）
+- 是否已发布：是（脚本退出码 0，推送 e717eaa，push verified ahead=0；报告提交于 2026-12-12 00:1x）
 
 ## session_start_check.sh 输出（2026-12-12 00:10，ITLT088-doubao）
 
