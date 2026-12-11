@@ -280,7 +280,15 @@ rebase_failed=0
 while [ "$attempt" -lt 2 ]; do
   attempt=$((attempt + 1))
   if [ "$attempt" -eq 2 ]; then
-    if git fetch --quiet origin main 2>/dev/null; then
+    # fetch 必须与 push 同源降级：直连失败的机器上裸 fetch 也会失败，
+    # 于是 rebase 不生效、push 必被 "fetch first" 拒绝——P-081 的重试在直连不通时形同失效（P-091）
+    fetch_ok=0
+    git fetch --quiet origin main 2>/dev/null && fetch_ok=1
+    if [ "$fetch_ok" -ne 1 ] && [ -n "$PROXY" ]; then
+      echo "[RETRO-PUB] direct fetch failed; retrying fetch via proxy"
+      GIT_TERMINAL_PROMPT=0 git $PUSH_OPTS -c http.proxy="$PROXY" fetch --quiet origin main 2>/dev/null && fetch_ok=1
+    fi
+    if [ "$fetch_ok" -eq 1 ]; then
       if git rebase --quiet origin/main >/dev/null 2>&1; then
         echo "[RETRO-PUB] rebased onto origin/main before retry"
       else
@@ -290,7 +298,7 @@ while [ "$attempt" -lt 2 ]; do
         break
       fi
     else
-      echo "[RETRO-PUB] fetch before retry failed; pushing anyway"
+      echo "[RETRO-PUB] fetch before retry failed on both routes; pushing anyway"
     fi
     echo "[RETRO-PUB] retry attempt $attempt"
   fi
