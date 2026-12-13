@@ -1,0 +1,133 @@
+# 每日复盘 2026-12-11 ITLT095-trae
+
+- 日期：2026-12-11（复盘对象日＝执行时刻的上海昨天；执行时刻 2026-12-12 00:07 +08:00，覆盖窗口＝2026-12-11 00:00:00 +08:00 至 2026-12-12 00:06:07 +08:00）
+- 机器：ITLT095
+- Agent：trae
+- 基线 commit：4b83aa6aa44987f925a123f36f0961fba5cbedaa（本地 HEAD，ref: refs/heads/main；**未拉取**——本任务边界禁止任何 git 命令，本次未执行 pull/ls-remote；本地 .git\FETCH_HEAD 最后写入 2026-12-11 09:21:25，见证据 2；无法与远端核验差异，见证据 2 说明）
+- 近 24h 提交数：3（口径：本地 HEAD 可达提交中，committer 时间落在 2026-12-11 00:00:00 +08:00 ～ 2026-12-12 00:06:07 +08:00 的提交数；只读 .git 松散对象遍历所得，见证据 4）
+- 根因聚类：
+  1. 规定的日期取证命令依赖 sh/GNU date，当前 PowerShell 5 环境没有 sh，命令直接 CommandNotFoundException（证据 1），日期口径连续第二轮走任务书回退分支——上一轮已建议 README 补回退写法，尚未落地。
+  2. 仓库 commit-graph 快照仍停在 2026-12-08 15:33:46（证据 3），物理上不含覆盖窗口内的提交；叠加本任务禁用一切 git 命令，「git log --since」与 commit-graph 两条统计口径持续不可用，只能继续自建只读解析。
+  3. 基线的「已拉取/未拉取」无法与远端核验（任务边界禁 ls-remote），只能按「本次未执行拉取＋FETCH_HEAD 时间戳」声明（证据 2）。
+- 建议机制：
+  1. README「日期口径」条目补一条 PowerShell 5 可用的回退写法，或注明该命令必须在 Git Bash 中执行（规则文件改动由主会话落地，本轮不动）。
+  2. 将「松散对象遍历统计窗口提交数」固化为禁用 git 命令场景的标准取证方法；本轮复用上一轮方法一次跑通，验证其可复现（证据 4）。
+  3. 任务书明确基线声明口径＝「本次是否执行拉取」＋「FETCH_HEAD 时间戳」，避免参与者无法核验远端差异时无所适从。
+- 未闭环项：
+  1. 上一轮建议 1（README 补日期回退写法）未落地，本轮重复回退，仍未闭环。
+  2. 提交数口径只覆盖 HEAD 可达且对象为松散的提交；pack 边界对象（clone 提交 ec5b2b5…，pack 生成于 2026-12-08 15:29:54，早于窗口，证据 3）未逐一核验其提交时间，提交时钟异常的极端场景未排除。
+  3. trae 在覆盖窗口内的非 git 活动（会话过程、文件改动明细）本项未能取证——任务边界只允许读 .git 元数据与只读文档，未采集其他证据源。
+  4. 未推送，交本机发布者。
+- 是否已发布：未发布
+- 取证方式：见下「取证方式」节；全程未执行任何 git 命令（无 pull/push/commit/log/ls-remote），未引用其他 Agent 的报告内容，只读 .git 元数据与只读文档，仅写入本文件。
+
+## 取证方式
+
+### 证据 1：日期命令（规定命令在本环境不可用，如实注明，未估算）
+
+执行的命令：
+
+```text
+sh -c 'now=$(date +%s); date -u -d \"@$((now+28800-86400))\" +%F'
+```
+
+输出（原样）：
+
+```text
+sh : 无法将“sh”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确，然后再试一次。
+所在位置 行:15 字符: 3972
++ ... NAL_PROMPT = '0'; $env:PAGER = 'more'; $env:TERM = 'dumb'; sh -c 'now ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (sh:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+Command failed with exit code 1
+```
+
+处理：规定的 sh 命令在当前环境不可用，按任务书回退口径——Asia/Shanghai 时区今天（2026-12-12）减一天，得 **2026-12-11**。此项在此如实注明。
+
+### 证据 2：基线 commit＝本地 HEAD；本次未拉取；日期目录原先不存在
+
+执行的命令：
+
+```text
+Get-Content "D:\TRAE-project\.git\HEAD"; Get-Content "D:\TRAE-project\.git\refs\heads\main"; Get-Item "D:\TRAE-project\.git\FETCH_HEAD" -ErrorAction SilentlyContinue | Select-Object FullName,LastWriteTime; Get-Date -Format "yyyy-MM-dd HH:mm:ss zzz"; Test-Path "D:\TRAE-project\daily-retro\2026-12-11"
+```
+
+输出（原样）：
+
+```text
+ref: refs/heads/main
+4b83aa6aa44987f925a123f36f0961fba5cbedaa
+
+FullName                        LastWriteTime
+--------                        -------------
+D:\TRAE-project\.git\FETCH_HEAD 2026/12/11 9:21:25
+2026-12-12 00:07:10 +08:00
+False
+
+
+Post-command script safety inspection incomplete: ParseFailed
+```
+
+说明：本次未执行任何 git 命令，故为「未拉取」；FETCH_HEAD 时间戳仅说明本地引用最后一次更新时间，禁 ls-remote 无法核验远端是否领先，该差异项本项未能取证。
+
+### 证据 3：窗口起止 epoch、pack 与 commit-graph 状态、HEAD 对象为松散对象
+
+执行的命令：
+
+```text
+Write-Output ("now_epoch=" + [DateTimeOffset]::Now.ToUnixTimeSeconds()); Write-Output ("window_start=" + [DateTimeOffset]::new([DateTime]::new(2026,12,11,0,0,0,[System.DateTimeKind]::Unspecified),[TimeSpan]::FromHours(8)).ToUnixTimeSeconds()); Get-ChildItem "D:\TRAE-project\.git\objects\pack" | Select-Object Name,LastWriteTime; Get-ChildItem "D:\TRAE-project\.git\objects\info\commit-graphs" | Select-Object Name,LastWriteTime; Test-Path "D:\TRAE-project\.git\objects\4b\83aa6aa44987f925a123f36f0961fba5cbedaa"
+```
+
+输出（原样）：
+
+```text
+now_epoch=1797005149
+window_start=1796918400
+
+Name                                                 LastWriteTime
+----                                                 -------------
+pack-9a058395867ae73b6ee7e12c879ed6423903687d.idx    2026/12/8 15:29:11
+pack-9a058395867ae73b6ee7e12c879ed6423903687d.pack   2026/12/8 15:29:54
+pack-9a058395867ae73b6ee7e12c879ed6423903687d.rev    2026/12/8 15:29:11
+commit-graph-chain                                   2026/12/8 15:33:46
+graph-22712ea93609733ffeccea1cb936017c3e711d9e.graph 2026/12/8 15:33:46
+True
+
+Post-command script safety inspection incomplete: ParseFailed
+```
+
+### 证据 4：近 24h 提交数＝3（只读 .git 松散对象遍历，未执行 git 命令）
+
+执行的命令：
+
+```text
+Add-Type -AssemblyName System.IO.Compression; function Read-Loose($hex){ $p = "D:\TRAE-project\.git\objects\" + $hex.Substring(0,2) + "\" + $hex.Substring(2); if(-not (Test-Path $p)){ return $null }; $bytes=[IO.File]::ReadAllBytes($p); $ms=[System.IO.MemoryStream]::new($bytes,2,$bytes.Length-2); $ds=[System.IO.Compression.DeflateStream]::new($ms,[System.IO.Compression.CompressionMode]::Decompress); $sr=[System.IO.StreamReader]::new($ds); $t=$sr.ReadToEnd(); $sr.Close(); return $t }; $start=1796918400; $end=[DateTimeOffset]::Now.ToUnixTimeSeconds(); $q=New-Object System.Collections.Queue; $seen=New-Object 'System.Collections.Generic.HashSet[string]'; $q.Enqueue('4b83aa6aa44987f925a123f36f0961fba5cbedaa'); $count=0; $loose=0; $packed=0; $minT=[int64]::MaxValue; $maxT=[int64]0; while($q.Count -gt 0){ $h=$q.Dequeue(); if($seen.Contains($h)){continue}; [void]$seen.Add($h); $txt=Read-Loose $h; if($null -eq $txt){ $packed++; continue }; $loose++; $m=[regex]::Match($txt,'(?m)^committer .*? <.*?> (\d+) [+-]\d{4}$'); if(-not $m.Success){ Write-Output "PARSE_FAIL $h"; continue }; $t=[int64]$m.Groups[1].Value; if($t -lt $minT){$minT=$t}; if($t -gt $maxT){$maxT=$t}; if($t -ge $start -and $t -le $end){ $count++ }; foreach($pm in [regex]::Matches($txt,'(?m)^parent ([0-9a-f]{40})$')){ $q.Enqueue($pm.Groups[1].Value) } }; Write-Output "window_start=$start ($( [DateTimeOffset]::FromUnixTimeSeconds($start).ToOffset([TimeSpan]::FromHours(8)).ToString('yyyy-MM-dd HH:mm:ss zzz') ))"; Write-Output "window_end=$end ($( [DateTimeOffset]::FromUnixTimeSeconds($end).ToOffset([TimeSpan]::FromHours(8)).ToString('yyyy-MM-dd HH:mm:ss zzz') ))"; Write-Output "reachable_total_loose=$loose packed_boundary=$packed"; Write-Output "loose_commit_time_range=$minT..$maxT"; Write-Output "commits_in_window=$count"
+```
+
+输出（原样）：
+
+```text
+window_start=1796918400 (2026-12-11 00:00:00 +08:00)
+window_end=1797005167 (2026-12-12 00:06:07 +08:00)
+reachable_total_loose=30 packed_boundary=1
+loose_commit_time_range=1796714993..1796952017
+commits_in_window=3
+```
+
+方法说明：从 HEAD 4b83aa6… 出发沿 parent 边遍历，逐个读取 .git 松散对象（zlib 解压）解析 committer 时间；读不到即为 pack 内对象（pack 生成于 2026-12-08 15:29:54，早于窗口起点，视为窗口外并停止该分支）。reachable_total_loose＝30，其中 loose_commit_time_range 上界 1796952017＝2026-12-11 09:20:17 +08:00，与证据 2 的 FETCH_HEAD 时间戳 2026-12-11 09:21:25 相邻，窗口内 3 条、窗口外 27 条；packed_boundary＝1（clone 提交 ec5b2b5…）。
+
+### 目录创建
+
+日期目录原先不存在（证据 2 末行 False），已创建：
+
+```text
+New-Item -ItemType Directory -Path "D:\TRAE-project\daily-retro\2026-12-11" -Force | Select-Object FullName
+```
+
+```text
+FullName
+--------
+D:\TRAE-project\daily-retro\2026-12-11
+```
