@@ -20,6 +20,7 @@
 1. **写入口切换**：自 2026-12-16 起，规则库唯一写入口与推送者为 **ITLT095 的 TRAE（`trae@ITLT095`）**；本机主会话（本地 TRAE）**停止一切写入与推送**，降为只读复审方。
 2. **适用范围**：`rules/04` 的「验证型 Agent 只读」与「写入权仅主 Agent」两节，**不再适用于 `trae@ITLT095`**；其余外部 Agent（豆包、千问、WorkBuddy、DSH、Qoder、codex）**权限不变**，仍按原节执行。
 3. **可写范围**：`rules/`、`docs/`（含 `adr/`、`handoff/`、`history/`、`MOC.md`）、`templates/`、`scripts/`、`schedules/`、`PITFALLS.md`、`AGENTS.md`、`AGENTS-GLOBAL.md`、`daily-retro/`。
+   - 上列范围中的**规则文本**（`rules/`、`AGENTS.md`、`AGENTS-GLOBAL.md`，以及改变既有结论的 ADR）**仍须经用户批准方可生效**（[ADR-046](ADR-046-approval-vs-review.md)）；新写入口只能**起草并推送用户已批准的措辞**，"能写"不等于"能定"。
 4. **仍禁止**（移权不放宽的部分）：
    - `git push --force`、改写已推送历史、删除或移动 tag；
    - **改写已采纳 ADR 的既有结论**——只能新增 ADR 并标取代关系；
@@ -28,7 +29,7 @@
    - 自行批准规则（[ADR-046](ADR-046-approval-vs-review.md) 不变：批准只能由用户本人给出）；
    - 新配 deploy key / token / `gh auth login`（只能用该机既有 GCM 凭据）。
 5. **单写入口不变**（`rules/09` 防双源）：同一时刻只有 1 个写入口。切换方法与回退见下。
-6. **推送自证**：每次推送前须跑 `git push --dry-run` 并记录退出码；失败按 P-091 降级重试，**不得伪称已推送**（P-095）。
+6. **推送自证**：推送后以 `git ls-remote origin refs/heads/main` 的 sha 与 `git rev-list --count origin/main..HEAD`（期望 0）自证。**`--dry-run` 在本地与远端同 sha 时本地短路、返回 0 且不触发认证，不得作为凭据或写权限的证据**（2026-12-16 实测：`Everything up-to-date`、rc=0）。失败按 P-091 降级重试，**不得伪称已推送**（P-095）。
 
 ## 切换与回退（开关只有一处）
 
