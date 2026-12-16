@@ -50,6 +50,8 @@
 | [ADR-041](ADR-041-qa-ledger.md) | 问答台账：用户回答即沉淀，避免重复提问 | 2026-12-08 | 已接受 |
 | [ADR-042](ADR-042-sync-automation.md) | 同步自动化：只读预取（L1）＋开工口令（L2），否决 Agent 定时任务 | 2026-12-08 | 已接受 |
 | [ADR-043](ADR-043-daily-retro-publish-path.md) | 每日复盘发布路径：验证型 Agent 仅可写 daily-retro/（唯一只读例外） | 2026-12-10 | 已采纳 |
+| [ADR-044](ADR-044-write-target-registry.md) | 写入落点白名单与路径真源：docs/PATHS.md ＋ fail-closed 校验脚本 | 2026-12-11 | 已采纳 |
+| [ADR-045](ADR-045-ubiquitous-language.md) | 术语口径表：援引 rules/04:55 不新增条款，模板＋校验器＋R-007（warn） | 2026-12-12 | 已采纳 |
 
 ## 何时必须写 ADR
 
