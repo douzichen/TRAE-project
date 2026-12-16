@@ -66,15 +66,27 @@
 - **禁止**：`git push`、开 PR、改远端任何分支或标签、把任何文档上传到 GitHub；不得安装 `.githooks`（`pre-push-check.sh` 会自动恢复推送凭据），不得配置 deploy key / token / `gh auth login`。
 - **接入方式**：HTTPS 匿名 clone，`GIT_TERMINAL_PROMPT=0`。公开仓库无法阻止任意第三方 fork 或开 PR，本条约束的是自愿配合验证的 Agent。
 - **交付要求**：D-5 须写"未推送"，并附任务前后 `git ls-remote origin` 的 HEAD/分支快照；主 Agent 以此核验，不只听自述。
-- **写入权**：仅主 Agent。外部 Agent 确需写入时，须用户单独授权并记 ADR，否则视为违规。
+- **写入权**：仅主 Agent。外部 Agent 确需写入时，须用户单独授权并记 ADR，否则视为违规。**2026-12-16 起写入口已移交 `trae@ITLT095`，见下文「写入口移交」段与 [ADR-047](../docs/adr/ADR-047-write-entry-cutover-to-itlt095.md)。**
 - **每日复盘发布例外（2026-12-10，用户明确授权，见 [ADR-043](../docs/adr/ADR-043-daily-retro-publish-path.md)）**：验证型 Agent 可将**自己的每日复盘报告**写入 `daily-retro/<YYYY-MM-DD>/<机器>-<agent>.md` 并推送到该路径；这是只读边界上的唯一写入例外，**仅限该目录**——`rules/`、`scripts/`、`AGENTS.md`、`PITFALLS.md`、`docs/` 其余任何路径仍禁写禁推。推送须经 `scripts/retro_publish.sh` 守卫（只暂存该目录），每台机同一时刻只允许一名发布者执行。本例外不放宽凭据红线：不得新配 deploy key / token / `gh auth login`，只能用用户本机既有 GCM 凭据。沙箱定时复盘不具备推送凭据，其产物不作为该目录来源。
 - **外部 Agent 本地原始层（[ADR-024](../docs/adr/ADR-024-external-agent-instruction-observation.md) 扩展，2026-11-21 起，试用期至 2026-12-21）**：经该 ADR 授权，A/B 档外部 Agent 可在其**自身副本内**记本地未追踪原始层文件（等价 `.local/instruction-log.md`，`.gitignore` 收录 `.local/` 不入库不推送）——原话仅落该文件，提炼层一律脱敏转述（[rules/08](08-alignment-and-versioning.md)），禁止把原话写入任何入库文件或交付正文；禁 `git add -f .local/`，其余 push/上传/凭据禁令照旧（上文），除原始层文件外禁写任何文件。观察结果仅以**脱敏候选**（固定格式见 [docs/AGENT-ADAPTER.md](../docs/AGENT-ADAPTER.md) 第七节）经 D-4 回传，无权写 [rules/01](01-user-profile.md)，候选不得直接入册；C 档（无终端/会话即弃）声明「原始层不适用，降级为会话内观察」，降级须声明不得假装执行。本条豁免仅及上述本地未追踪文件，「写入口唯一」（上文）不因此放宽。
 - **不参与并行**：外部 Agent 不认领 `docs/CLAIMS.md`，不触发并发协议（[13](13-concurrency-and-lifecycle.md)）；其副本分叉不影响主线。
 
+## 写入口移交：`trae@ITLT095`（2026-12-16，用户批准，见 [ADR-047](../docs/adr/ADR-047-write-entry-cutover-to-itlt095.md)）
+
+- **当前写入口（开关，只有这一行）**：`trae@ITLT095`。改这一行即完成切换，不得靠口头约定。
+- **定位变化**：`trae@ITLT095` 自本条起**不再是验证型 Agent**，上文「验证型 Agent 只读」与「写入权」两节不适用于它；其余外部 Agent（豆包、千问、WorkBuddy、DSH、Qoder、codex）权限不变。
+- **可写**：`rules/`、`docs/`（含 `adr/`、`handoff/`、`history/`、`MOC.md`）、`templates/`、`scripts/`、`schedules/`、`PITFALLS.md`、`AGENTS.md`、`AGENTS-GLOBAL.md`、`daily-retro/`。
+- **仍禁止**（移权不放宽）：`--force` 推送与改写已推送历史；删除或移动 tag；**改写已采纳 ADR 的既有结论**（只能新增 ADR 并标取代关系）；删除审计资产（坑账本条目、ADR、`RETRO-LOG`、QA 台账、实验台账）；绕过任何门禁；**自行批准规则**（[ADR-046](../docs/adr/ADR-046-approval-vs-review.md) 不变，批准只能由用户本人给出）；新配 deploy key／token／`gh auth login`（只能用该机既有 GCM 凭据）。
+- **推送自证**：每次推送前须跑 `git push --dry-run` 并记退出码；失败按 P-091 降级重试，**不得伪称已推送**（P-095）。
+- **回退**：出现任一条件即回落——① 新写入口连续 2 个工作日无法推送；② 用户明示收回；③ 双写（两台机同一分支各有新提交）。回落动作＝把「当前写入口」改回"本地 TRAE 主会话"，同一次提交内在 `PITFALLS.md` 记一条，并按 [13](13-concurrency-and-lifecycle.md) 归并分叉。
+- **临时交还**：本机主会话确须写一次时，须用户当轮显式指示，写完立即把开关改回；不得"顺手改"以致长期并行（[09](09-precipitation.md) 防双源）。
+- **移交材料**：`docs/MOC.md`、`docs/handoff/CURRENT.md` 自本条起由新写入口维护，原写入口不再更新该两文件。
+
 ## 跨项目运行模型：规则唯一通道与写入口（2026-11-19，用户定调，见 [ADR-017](../docs/adr/ADR-017-cross-project-operating-model.md)）
 
 - **规则唯一通道**：每个新项目开工只从本仓库拉取规则文档（落位三步见 [AGENTS-GLOBAL.md](../AGENTS-GLOBAL.md)「新项目引导」）；本仓库永不承载新项目及其代码（[rules/01](01-user-profile.md) 仓库定位边界）。**落位＝把规则复制到项目目录，不是把项目放回本仓库**。
-- **写入口唯一**：规则文档的新增与修改只经主会话（本地 TRAE）、按用户批准流程进行；外部验证 Agent、任何子会话、定时任务会话均不得修改或上传规则文档。
+- **写入口唯一**：规则文档的新增与修改只经主会话（本地 TRAE）、按用户批准流程进行；外部验证 Agent、任何子会话、定时任务会话均不得修改或上传规则文档。**当前写入口已于 2026-12-16 改为 `trae@ITLT095`，本句的"主会话（本地 TRAE）"按下文「写入口移交」段解释，二者不一致时以该段为准。**
+  - **批准 ≠ 评审（[ADR-046](../docs/adr/ADR-046-approval-vs-review.md)，2026-12-16）**：本条**仅约束规则文档新增/修改的生效批准**，不约束对普通事实、数据口径、方案效果的日常确认。批准只能由用户本人给出；任何 Agent（含主会话、子会话、外部 Agent）对规则文本只能出**评审意见**，不得表述为"批准／通过／可以"；主会话不得以"其他 Agent 已确认""无意见""评审完毕""问题清单为零"替代用户批准，也不得请求其他 Agent 出具批准。执行落点：主会话提请生效时，交付须写"请示对象＝用户"并附用户原话；未附原话视为未批准，不得推送。
 - **新项目仓库自建自管**：新项目远端由开发方（执行 Agent 体系）自行创建与维护，与本仓库**完全隔离**；执行 Agent 对其项目仓拥有完全管理权，**项目自身的代码与文档均可推送**（须按本规则库流程产出、经其主/子体系终审的正确内容）。上传红线**仅指向规则库**：任何项目内容不得推入本仓库。
 - **拉取式迭代**：开工拉取最新规则并记录 commit。规则库更新后用户可另行下发"重新拉取"指令（中途同步），执行 Agent 首条回复报 `git rev-parse --short HEAD`，主会话/用户以 `git ls-remote origin main` 核验；未报 commit 的"按新规则执行"视为未验证。
   - **开工强制握手（[ADR-019](../docs/adr/ADR-019-startup-sync-gate.md)）**：开工自检发现本地落后远端（落后 N>0）时，须先 `git pull --ff-only origin main` 并报新 commit，否则不得开工；用户显式指令"锁定版本/暂不更新"时，交付声明"落后 N、按用户指令锁定"即合规豁免（依据 [rules/13](13-concurrency-and-lifecycle.md) 裁决第 1 位用户当轮指令）。

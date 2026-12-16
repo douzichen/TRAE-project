@@ -52,6 +52,8 @@
 | [ADR-043](ADR-043-daily-retro-publish-path.md) | 每日复盘发布路径：验证型 Agent 仅可写 daily-retro/（唯一只读例外） | 2026-12-10 | 已采纳 |
 | [ADR-044](ADR-044-write-target-registry.md) | 写入落点白名单与路径真源：docs/PATHS.md ＋ fail-closed 校验脚本 | 2026-12-11 | 已采纳 |
 | [ADR-045](ADR-045-ubiquitous-language.md) | 术语口径表：援引 rules/04:55 不新增条款，模板＋校验器＋R-007（warn） | 2026-12-12 | 已采纳 |
+| [ADR-046](ADR-046-approval-vs-review.md) | 批准与评审分离：批准只能由用户本人给出，任何 Agent 只能出评审意见 | 2026-12-16 | 已采纳 |
+| [ADR-047](ADR-047-write-entry-cutover-to-itlt095.md) | 写入口移交：唯一写入口与推送者改为 `trae@ITLT095`，原主会话降为只读复审 | 2026-12-16 | 已采纳 |
 
 ## 何时必须写 ADR
 
