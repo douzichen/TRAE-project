@@ -1,7 +1,7 @@
 #!/bin/sh
 # 规则库链接与结构校验（pre-commit 卡点）：死链、双向链接结构、索引登记、反向链接生成
 # 性能（P-055、P-059、E-006）：进程数是 Windows 低端机的唯一可控变量（DSH 机单进程 14~20s）。
-# 本版外部进程 7 个：rev-parse / find / git ls-files×2 / awk×2 / git add；判定全在 awk 内。
+# 本版外部进程 8 个：rev-parse / find / git ls-files×2 / awk×3 / git add；判定全在 awk 内。
 # 原实现每链接起 1~2 次 grep（377 条链接数百秒，P-055），后 9 个进程（P-059），现 7 个。
 set -e
 export LC_ALL=C
@@ -41,12 +41,13 @@ files="$files $(find rules docs skills workflows schedules -name '*.md' 2>/dev/n
 files=${files# }
 [ -n "$files" ] || { echo "[LINK] 未找到待校验的 md 文件"; exit 1; }
 
-# 临时文件一律仓库内相对路径（P-017）：mktemp 会返回带盘符/绝对路径，
+# 临时文件一律用仓库内相对路径（P-017）：mktemp 会返回带盘符/绝对路径，
 # 在 Windows + git-bash 及带 safe-delete 包装的环境里会被拒绝，导致门禁误失败。
 edges=".git/backlinks-edges.tmp"
 tracked=".git/linkcheck-tracked.tmp"
 untracked=".git/linkcheck-untracked.tmp"
 links_fail=".git/linkcheck-fail.tmp"
+md_fail=".git/linkcheck-mdroot.tmp"
 struct_fail=".git/linkcheck-struct.tmp"
 bl_tmp=".git/backlinks-new.tmp"
 
@@ -57,9 +58,11 @@ write_or_fallback() {  # $1=首选路径 $2=降级路径
 }
 edges=$(write_or_fallback "$edges" "docs/.backlinks-edges.tmp")
 links_fail=$(write_or_fallback "$links_fail" "docs/.linkcheck-fail.tmp")
+md_fail=$(write_or_fallback "$md_fail" "docs/.linkcheck-mdroot.tmp")
 struct_fail=$(write_or_fallback "$struct_fail" "docs/.linkcheck-struct.tmp")
+
 bl_tmp=$(write_or_fallback "$bl_tmp" "docs/.backlinks-new.tmp")
-trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp .git/linkcheck-tracked.tmp .git/linkcheck-untracked.tmp .git/linkcheck-fail.tmp docs/.linkcheck-fail.tmp .git/linkcheck-struct.tmp docs/.linkcheck-struct.tmp .git/backlinks-new.tmp docs/.backlinks-new.tmp 2>/dev/null || true' EXIT
+trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp .git/linkcheck-tracked.tmp docs/.linkcheck-tracked.tmp .git/linkcheck-untracked.tmp .git/linkcheck-untracked.tmp .git/linkcheck-fail.tmp docs/.linkcheck-fail.tmp .git/linkcheck-mdroot.tmp docs/.linkcheck-mdroot.tmp .git/linkcheck-struct.tmp docs/.linkcheck-struct.tmp .git/backlinks-new.tmp docs/.backlinks-new.tmp 2>/dev/null || true' EXIT
 
 # E-006：两次 -t 调用替代原三次。注意 --ignored 会全局过滤（--cached --ignored=空集，
 # 未忽略的未跟踪文件也会被吞）——未跟踪清单必须用裸 --others（天然含被忽略文件）。
@@ -69,18 +72,36 @@ t_mark "ls-files 跟踪清单"
 git ls-files -t --others > "$untracked" 2>/dev/null || : > "$untracked"
 t_mark "ls-files 未跟踪清单"
 
+# 根级散落文档检查（rules/15 禁止根目录放临时/草稿文档；P-099、P-101）
+# 白名单外置在 scripts/md-root-allow.txt：新增 GitHub 官方根级文档（SECURITY.md 等）只改清单，不改本脚本。
+# 复用上面的 $tracked，不额外调 git；结果写入独立文件 $md_fail，不与死链共桶（避免统计串号）。
+# 失败可见：不吞 stderr、不用 || true；清单缺失按 fail-closed 判不通过。
+MD_ALLOW="scripts/md-root-allow.txt"
+if [ ! -f "$MD_ALLOW" ]; then
+  printf '[MD] 白名单缺失：%s（fail-closed，根级散落检查视为未通过）\n' "$MD_ALLOW" >> "$md_fail"
+else
+  awk -v af="$MD_ALLOW" -v of="$md_fail" '
+  BEGIN { while ((getline a < af) > 0) { sub(/\r$/, "", a); if (a != "" && a !~ /^#/) ok[a] = 1 } close(af) }
+  { p = substr($0, 3); if (p ~ /\.md$/ && p !~ /\// && !(p in ok)) \
+      print "[MD] 根级散落文档（rules/15 禁止，移入 docs/ 或删除）：" p >> of }
+  ' "$tracked"
+fi
+t_mark "根级散落文档检查"
+
 # 1) 死链 + 未暂存 + 链接边：一次 awk 遍历全部 md，零 per-link 进程
 awk -v tf="$tracked" -v uf="$untracked" -v ef="$edges" -v xf="$links_fail" '
-function norm(dir, t,    p, n, i, seg, out) {
+function norm(dir, t,    p, n, i, seg, out, esc) {
   p = dir "/" t
   n = split(p, a, "/")
   out = ""
+  esc = 0
   for (i = 1; i <= n; i++) {
     seg = a[i]
     if (seg == "" || seg == ".") continue
-    if (seg == "..") { if (index(out, "/") > 0) sub(/\/[^\/]*$/, "", out); else out = ""; continue }
+    if (seg == "..") { if (out == "") { esc++ } else if (index(out, "/") > 0) sub(/\/[^\/]*$/, "", out); else out = ""; continue }
     out = (out == "" ? seg : out "/" seg)
   }
+  if (esc > 0) return "\001OUTSIDE"
   return out
 }
 BEGIN {
@@ -200,6 +221,11 @@ t_mark "结构检查与索引"
 
 t_total
 if [ -s "$links_fail" ]; then cat "$links_fail"; fail=1; fi
+if [ -s "$md_fail" ]; then
+  cat "$md_fail"
+  echo "[MD] 根级散落检查未通过（独立计数，不计入死链），详见上列 $(wc -l < "$md_fail" | tr -d ' ') 行"
+  fail=1
+fi
 if [ -s "$struct_fail" ]; then cat "$struct_fail"; fail=1; fi
 
 if [ "$fail" -eq 0 ]; then

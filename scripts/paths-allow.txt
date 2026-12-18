@@ -1,0 +1,19 @@
+# M1 裸路径校验白名单（scripts/paths_check.sh 读取；依据 P-102）
+# 格式：路径|原因|到期（YYYY-MM-DD 或 长期）
+#   - 到期前：该路径不存在也不报错；到期后不再豁免，门禁输出「[M1] 白名单已过期」并按失败处理。
+#   - 本文件缺失时不豁免任何一条（fail-closed）。
+# 新增一行前必须归入三类之一并写明原因，禁止整类豁免：
+#   ① 占位符（示例编号／日期格式串，非真实文件）；② 历史已删（有库内记录可查）；③ 规划未建（有 ADR/P 条目，给到期日）。
+skills/S-00x/SKILL.md|占位符：ADR-020 否决方案的示例编号|长期
+reports/nightly-YYYY-MM-DD.md|占位符：日期格式串|长期
+reports/retro-YYYY-MM-DD.md|占位符：日期格式串|长期
+reports/_tmp_check.md|历史已删：PROCESS-2026-11 记载 12-27 删除的临时探针|长期
+reports/nightly-2026-12-09.md|历史已删：当日报告明示不补写（nightly-2026-12-10 记载）|长期
+docs/TERMS.md|项目侧自建术语表：本仓不建（R-007 无表不报），引用均为跨项目模板语境|长期
+docs/uploads-guide.md|占位符：R-006 自测用的反例路径，非真实文件|长期
+scripts/new-project.sh|规划未建：ADR-008 方案 B 已否决（脚手架未建）|2027-03-31
+scripts/retro_count.sh|规划未建：复盘计数脚本待建|2027-03-31
+scripts/rule_conflict_check.sh|规划未建：分册冲突检查脚本待建（PITFALLS 防复发候选）|2027-03-31
+docs/handoff/PENDING-ITLT088.md|历史已删：请示文件未落库（设备侧记录）|2027-03-31
+docs/DELEGATION-ACTIVE.md|规划未建：S-005 约定的项目侧授权载体|2027-03-31
+docs/POLICY-LIST.md|规划未建：ADR-000 模板约定的政策清单|2027-03-31

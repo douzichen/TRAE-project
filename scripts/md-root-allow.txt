@@ -1,0 +1,13 @@
+# 允许留在仓库根级的 md 白名单（一行一个文件名，精确匹配，不区分大小写之外的通配）
+# 用途：scripts/link_check.sh 的"根级散落文档"检查（P-099、P-101）。
+# 背景：rules/15 禁止的是"临时/草稿文档"放根目录，不是禁止 GitHub 官方约定的文件。
+# 新增一行的条件（满足其一即可，须在同一提交内说明理由）：
+#   1) GitHub 官方约定必须位于仓库根：SECURITY.md、CONTRIBUTING.md、CODE_OF_CONDUCT.md 等；
+#   2) 宿主或工具链硬性要求锚定根目录（如 CLAUDE.md、GEMINI.md 这类 Agent 入口文件）。
+# 不得为了绕过检查而加行——散落草稿应移入 docs/ 或删除。
+AGENTS.md
+AGENTS-GLOBAL.md
+README.md
+PITFALLS.md
+CLAUDE.md
+GEMINI.md

@@ -11,13 +11,13 @@ KNOWN_ROOT='^(AGENTS|AGENTS-GLOBAL|README|PITFALLS|CLAUDE|GEMINI)\.md$'
 # 临时文件一律用仓库内相对路径：绝对路径在 Windows/git-bash 与 safe-delete 环境会被拒绝（P-017）
 problems=".git/paths-problems.tmp"
 : > "$problems" 2>/dev/null || problems="docs/.paths-problems.tmp"
-trap 'rm -f .git/paths-problems.tmp docs/.paths-problems.tmp 2>/dev/null || true' EXIT
+trap 'rm -f .git/paths-problems.tmp docs/.paths-problems.tmp .git/paths-kept.tmp docs/.paths-kept.tmp 2>/dev/null || true' EXIT
 
 git ls-files '*.md' | grep -vE '^(reports|\.uploads)/' | while IFS= read -r f; do
   d=$(dirname "$f")
   grep -oE '`[A-Za-z0-9_./-]+`' "$f" 2>/dev/null \
   | tr -d '`' \
-  | grep -E "$KNOWN_DIRS$KNOWN_ROOT" \
+  | grep -E "$KNOWN_DIRS|$KNOWN_ROOT" \
   | grep -E '\.(md|sh|json|conf)$' \
   | grep -vE '\*|\.\.\.|<|\{|x\.md$|foo' \
   | while IFS= read -r p; do
@@ -25,6 +25,48 @@ git ls-files '*.md' | grep -vE '^(reports|\.uploads)/' | while IFS= read -r f; d
       [ -e "$p" ] || [ -e "$d/$p" ] || echo "[M1] 失效路径：$f -> $p"
     done
 done > "$problems"
+
+# M1 白名单（外置 scripts/paths-allow.txt，P-102）：只豁免三类已归因路径——占位符、
+# 历史已删、规划未建；格式 `路径|原因|到期`，到期（YYYY-MM-DD）后不再豁免，fail-closed 报错。
+# 白名单缺失时不豁免任何一条（所有失效路径照报）；到期字段非法也按到期处理。
+ALLOW="scripts/paths-allow.txt"
+if [ -s "$problems" ] && [ -f "$ALLOW" ]; then
+  kept=".git/paths-kept.tmp"
+  : > "$kept" 2>/dev/null || kept="docs/.paths-kept.tmp"
+  if awk -v allowf="$ALLOW" -v today="$(date +%F)" '
+    BEGIN {
+      if ((getline l < allowf) > 0) {
+        do {
+          sub(/\r$/, "", l)
+          if (l ~ /^[ \t]*#/ || l ~ /^[ \t]*$/) continue
+          n = split(l, a, "|")
+          p = a[1]; gsub(/^[ \t]+|[ \t]+$/, "", p)
+          e = (n >= 3) ? a[3] : ""
+          gsub(/^[ \t]+|[ \t]+$/, "", e)
+          if (e == "" || e == "长期") allow[p] = 1
+          else if (e ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) {
+            if (e >= today) allow[p] = 1; else expired[p] = 1
+          } else expired[p] = 1
+        } while ((getline l < allowf) > 0)
+      }
+      close(allowf)
+    }
+    {
+      i = index($0, " -> ")
+      if (i == 0) { print; next }
+      path = substr($0, i + 4)
+      if (path in expired) { print "[M1] 白名单已过期（" path "）：" $0; next }
+      if (path in allow) { skipped++; next }
+      print
+    }
+    END { if (skipped > 0) printf("[M1] 白名单豁免 %d 条（scripts/paths-allow.txt）\n", skipped) > "/dev/stderr" }
+  ' "$problems" > "$kept"; then
+    mv "$kept" "$problems" 2>/dev/null || { cat "$kept" > "$problems"; rm -f "$kept"; }
+  else
+    rm -f "$kept"
+    echo "[M1] 白名单过滤执行失败，按未豁免处理（fail-closed）"
+  fi
+fi
 
 if [ -s "$problems" ]; then
   cat "$problems"
