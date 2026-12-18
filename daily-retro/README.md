@@ -7,7 +7,7 @@
 ## 只写本目录
 
 - 验证型 Agent 可写入并推送的**唯一**路径就是这里，见 [ADR-043](../docs/adr/ADR-043-daily-retro-publish-path.md) 与 [rules/04](../rules/04-roles-and-dispatch.md)「验证型 Agent 只读」的「每日复盘发布例外」条。
-- `rules/`、`scripts/`、`AGENTS.md`、`PITFALLS.md`、`docs/` 及其余任何路径仍禁写禁推；规则条款的修改仍只经主会话。
+- `rules/`、`scripts/`、`AGENTS.md`、`PITFALLS.md`、`docs/` 及其余任何路径仍禁写禁推；规则条款的修改仍须经用户批准（[ADR-046](../docs/adr/ADR-046-approval-vs-review.md)），按 [ADR-047](../docs/adr/ADR-047-write-entry-cutover-to-itlt095.md) 自 2026-12-16 起写入口为 `trae@ITLT095`（原主会话降为只读复审，见 [rules/04](../rules/04-roles-and-dispatch.md)「写入口移交」段）。
 - 推送须经 `sh scripts/retro_publish.sh` 守卫：脚本只暂存本目录，其他路径有改动即拒绝；每台机同一时刻只允许一名发布者。
 
 ## 目录结构
