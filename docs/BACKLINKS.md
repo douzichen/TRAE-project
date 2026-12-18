@@ -7,6 +7,7 @@
 - AGENTS.md
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - rules/01-user-profile.md
 - rules/02-intake-and-dod.md
 - rules/12-context-budget.md
@@ -18,6 +19,7 @@
 - PITFALLS.md
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-017-cross-project-operating-model.md
 - docs/adr/ADR-023-rulebase-evolution-mechanisms.md
@@ -35,6 +37,7 @@
 - AGENTS.md
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-003-rules-split-with-bidirectional-links.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-013-handoff-snapshot.md
@@ -54,6 +57,7 @@
 
 - AGENTS.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/SYNC-AUTOMATION.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-033-precipitation-dispatch-and-mirror.md
@@ -69,6 +73,7 @@
 - PITFALLS.md
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-011-no-auto-injection.md
 - docs/adr/ADR-017-cross-project-operating-model.md
@@ -100,6 +105,7 @@
 
 - AGENTS.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-010-policy-evidence-gate.md
 - rules/01-user-profile.md
@@ -116,6 +122,7 @@
 - PITFALLS.md
 - docs/CONFLICT-MATRIX.md
 - docs/METRICS.md
+- docs/MOC.md
 - docs/ROLE-SWITCH-CHECK.md
 - docs/adr/ADR-003-rules-split-with-bidirectional-links.md
 - docs/adr/ADR-006-rule-change-two-tier.md
@@ -145,6 +152,7 @@
 
 - AGENTS.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-013-handoff-snapshot.md
 - docs/adr/ADR-021-universal-hardening-eight-dispositions.md
@@ -160,6 +168,7 @@
 - AGENTS.md
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-003-rules-split-with-bidirectional-links.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-023-rulebase-evolution-mechanisms.md
@@ -187,6 +196,7 @@
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
 - docs/LINT-REGISTRY.md
+- docs/MOC.md
 - docs/QA-LEDGER.md
 - docs/adr/ADR-020-skill-metadata-spec.md
 - docs/adr/ADR-026-nine-item-rulings-deadline-desensitization.md
@@ -205,6 +215,7 @@
 
 - AGENTS.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-013-handoff-snapshot.md
 - docs/adr/ADR-023-rulebase-evolution-mechanisms.md
 - docs/adr/ADR-026-nine-item-rulings-deadline-desensitization.md
@@ -223,6 +234,7 @@
 
 - AGENTS.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-031-tool-path-judgement.md
 - rules/04-roles-and-dispatch.md
 - rules/08-alignment-and-versioning.md
@@ -233,6 +245,7 @@
 - AGENTS.md
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/ROLE-SWITCH-CHECK.md
 - docs/adr/ADR-007-supersede-budget-threshold.md
 - docs/adr/ADR-009-move-dod-out-of-core.md
@@ -248,6 +261,7 @@
 - AGENTS.md
 - docs/CLAIMS.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-013-handoff-snapshot.md
 - docs/adr/ADR-019-startup-sync-gate.md
 - docs/adr/ADR-021-universal-hardening-eight-dispositions.md
@@ -263,6 +277,7 @@
 - AGENTS.md
 - PITFALLS.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-023-rulebase-evolution-mechanisms.md
 - docs/adr/ADR-026-nine-item-rulings-deadline-desensitization.md
@@ -280,6 +295,7 @@
 - AGENTS.md
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-010-policy-evidence-gate.md
 - docs/adr/ADR-024-external-agent-instruction-observation.md
@@ -297,6 +313,7 @@
 
 - AGENTS.md
 - docs/CONFLICT-MATRIX.md
+- docs/MOC.md
 - docs/adr/ADR-037-promote-feature-test-coverage.md
 - docs/adr/ADR-038-lint-registry-governance.md
 - rules/02-intake-and-dod.md
