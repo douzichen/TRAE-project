@@ -48,9 +48,9 @@ RETRO 2026-12-14 三笔｜ITLT088-doubao 12-13 复盘两笔＋ITLT095-qoder 12-1
 RETRO 2026-12-15 两笔｜ITLT088-doubao 12-14 复盘两笔；报告入 daily-retro/2026-12-15/（2 份）；台账缺口增至四行；报告提及 git 不在本机 PATH、改用 PortableGit 1.3.0 全路径（覆盖至 a24ff6d）
 RETRO 2026-12-16 八笔｜主线：ADR-044～047 落地（写目标登记、术语口径、批准与评审分离、写入口移交 trae@ITLT095）＋rules/04「写入口移交」段＋target_path_check/terms_check/R-007＋P-087～P-101 入库；另 ITLT088-doubao 12-15 复盘两笔；报告入 daily-retro/2026-12-16/（2 份）（覆盖至 21fb48a）
 RETRO 2026-12-17 两笔｜ITLT088-doubao 12-16 复盘入库（同题两笔）；设备侧当日亦仅此两笔，daily-retro/2026-12-17/ 目录不存在（当日无报告落库，未能取证）（覆盖至 fc25e14）
-RETRO 2026-12-18 十二笔｜ITLT088-trae 12-18 复盘两笔；CURRENT 收口与重写＋补 RETRO-LOG 12-11~12-17 七行（a0b9a93）；PROCESS-2026-11/12 重建稿与全库导航入场；rules/15 增附注交付自证三行（P-097）；M1 paths 修复＋白名单（P-102）与 link_check 根级三件套；P-103 记账＋daily-retro README 写入口对齐（覆盖至 b5c1872）
-RETRO 2026-12-19 三笔｜ITLT088-doubao 12-18 复盘两笔＋ITLT095-qoder 12-18 复盘一笔（覆盖至 549cab9）
-RETRO 2026-12-20 三笔｜ITLT088-doubao 12-19 复盘两笔＋ITLT095-qoder 12-19 复盘一笔（覆盖至 a0e68fa）
-RETRO 2026-12-21 三笔｜ITLT088-doubao 12-20 复盘两笔＋ITLT095-qoder 12-20 复盘一笔（覆盖至 aa8646e）
-RETRO 2026-12-22 三笔｜ITLT088-doubao 12-21 复盘两笔＋ITLT095-qoder 12-21 复盘一笔（覆盖至 1d7a064）
-RETRO 2026-12-23 三笔｜ITLT088-doubao 12-22 复盘两笔＋ITLT095-qoder 12-22 复盘一笔（覆盖至 8585bef）
+RETRO 2026-12-18 十二笔｜主线：MOC 首次入库（ea7d741）；M1 正则修复＋paths-allow 白名单（P-102）、link_check 根级散落三件套、HANDOFF 交付自证、E-021（3ec5a3b）；PROCESS-2026-11/12 重建稿落库（e6ecc18、1051d26）；rules/15 附注经用户批准落地（0617a80）；CURRENT 重写＋RETRO-LOG 12-11~12-17 七行（a0b9a93）；MOC §⑦ 恢复 PROCESS 两链接（204097e）、备份规范改标未能取证（e30c992）、CURRENT 收口（971c019）；记账 P-103＋daily-retro/README 写入口措辞对齐 ADR-047（be1413c）；ITLT088-trae 12-18 复盘两笔（c0bb823、b5c1872）；当日新增 daily-retro/2026-12-18/ 1 份（ITLT088-trae.md），该目录经 12-19 补录后现共 7 份（覆盖至 b5c1872）
+RETRO 2026-12-19 三笔｜ITLT088-doubao 12-18 复盘两笔（81a5d05、549cab9）＋ITLT095-qoder 12-18 复盘一笔（e144fcd）；e144fcd 补录 ITLT095 各机 12-14~12-18 报告 14 份（含补建 daily-retro/2026-12-17/，该目录现共 4 份），81a5d05 补录 12-17 ITLT088-workbuddy 与 12-18 ITLT088-doubao/workbuddy 共 3 份（覆盖至 549cab9）
+RETRO 2026-12-20 三笔｜ITLT088-doubao 12-19 复盘两笔（8360b89、1bb97b0）＋ITLT095-qoder 12-19 复盘一笔（a0e68fa）；当日新增 daily-retro/2026-12-19/ 共 6 份（ITLT088-doubao/workbuddy＋ITLT095-dsh/qoder/trae/workbuddy）（覆盖至 a0e68fa）
+RETRO 2026-12-21 三笔｜ITLT088-doubao 12-20 复盘两笔（02a363d、6e09e9b）＋ITLT095-qoder 12-20 复盘一笔（aa8646e）；当日新增 daily-retro/2026-12-20/ 共 6 份（ITLT088-doubao/workbuddy＋ITLT095-dsh/qoder/trae/workbuddy）（覆盖至 aa8646e）
+RETRO 2026-12-22 三笔｜ITLT088-doubao 12-21 复盘两笔（f4017aa、76eaab5）＋ITLT095-qoder 12-21 复盘一笔（1d7a064）；当日新增 daily-retro/2026-12-21/ 共 6 份（ITLT088-doubao/workbuddy＋ITLT095-dsh/qoder/trae/workbuddy）（覆盖至 1d7a064）
+RETRO 2026-12-23 三笔｜ITLT088-doubao 12-22 复盘两笔（b8614fc、ac096b5）＋ITLT095-qoder 12-22 复盘一笔（8585bef）；当日新增 daily-retro/2026-12-22/ 共 6 份（ITLT088-doubao/workbuddy＋ITLT095-dsh/qoder/trae/workbuddy）；另 daily-retro/2026-12-23/ 现共 7 份（各机 12-23 报告，均于 12-24 落库：58c8e02、f991d1e、6dbfd28、7b2e2db）（覆盖至 8585bef）
