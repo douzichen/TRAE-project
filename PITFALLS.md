@@ -567,7 +567,7 @@
 - 现象：WorkBuddy 本机 `git status` 显示 3 个脚本 M，`git diff --numstat` 却为空，`git pull --ff-only` 因"本地改动"被拒；需逐个备份并 `git restore --source=HEAD` 后才能快进。
 - 根因：Windows 侧 `core.autocrlf` 与仓库 LF 不一致，工作区出现 CRLF 伪改动；`git status` 只比工作区与索引，未做内容归一化，故显示 M 而 numstat 为空。
 - 影响：每次同步多出 3~5 分钟排障；若误用 `git checkout .`/`reset --hard` 会连带丢弃真实改动；若强行 commit 会把整文件行尾改写写进历史。
-- 防复发机制：① 判据固定为"status 显示 M 且 `git diff --numstat` 为空 ⇒ 行尾伪改动"，处理动作固定为 `git restore --source=HEAD <path>` 后重试快进，**不得 commit、不得 reset**；② 该判据与动作写进 docs/LINT-REGISTRY.md「操作顺序」节与标准同步提示词；③ 长期方案（未实施）：加 `.gitattributes` 统一 `*.sh text eol=lf`，需单独立项评估对既有克隆的重归一化影响。
+- 防复发机制：① 判据固定为"status 显示 M 且 `git diff --numstat` 为空 ⇒ 行尾伪改动"，处理动作固定为 `git restore --source=HEAD <path>` 后重试快进，**不得 commit、不得 reset**；② 该判据与动作写进 docs/LINT-REGISTRY.md「操作顺序」节与标准同步提示词；③ 长期方案（未实施）：加 `.gitattributes` 统一 `*.sh text eol=lf`，需单独立项评估对既有克隆的重归一化影响。（2026-12-24 随 S-001 第 11 条加严：判据为 status 显示 M＋`git diff --numstat` 为空＋归一化哈希相符且两命令退出码 0，细节以 S-001:43 与 ADR-048 补丁批 IV 为准；本条旧二条件简写不再单独作操作依据）
 - 证据：WorkBuddy 12-01 报告实测（3 脚本 numstat 为空、restore 后 pull 成功、HEAD 与 ls-remote 均 08390a8）；docs/LINT-REGISTRY.md「操作顺序」节
 - 关联：rules/08、docs/LINT-REGISTRY.md、P-053
 - 状态：已落实（判据与动作）；`.gitattributes` 待评估
