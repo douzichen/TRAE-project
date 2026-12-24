@@ -91,6 +91,7 @@
 - docs/adr/ADR-043-daily-retro-publish-path.md
 - docs/adr/ADR-046-approval-vs-review.md
 - docs/adr/ADR-047-write-entry-cutover-to-itlt095.md
+- docs/adr/ADR-048-cross-model-second-opinion.md
 - rules/03-skill-sync.md
 - rules/06-quality.md
 - rules/08-alignment-and-versioning.md
@@ -139,6 +140,7 @@
 - docs/adr/ADR-036-nightly-full-review.md
 - docs/adr/ADR-037-promote-feature-test-coverage.md
 - docs/adr/ADR-038-lint-registry-governance.md
+- docs/adr/ADR-048-cross-model-second-opinion.md
 - rules/04-roles-and-dispatch.md
 - rules/05-requirement-review.md
 - rules/10-lessons.md
@@ -159,6 +161,7 @@
 - docs/handoff/CURRENT.md
 - rules/02-intake-and-dod.md
 - rules/04-roles-and-dispatch.md
+- rules/06-quality.md
 - rules/08-alignment-and-versioning.md
 - rules/12-context-budget.md
 - rules/13-concurrency-and-lifecycle.md

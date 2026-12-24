@@ -36,13 +36,13 @@
 
 ## ③ 决策（ADR）
 
-- 索引与全表：[adr/INDEX.md](adr/INDEX.md) — 共 **47 篇** ADR（ADR-001~047），另有同名目录下的 [adr/TEMPLATE.md](adr/TEMPLATE.md) 模板
+- 索引与全表：[adr/INDEX.md](adr/INDEX.md) — 共 **48 篇** ADR（ADR-001~048），另有同名目录下的 [adr/TEMPLATE.md](adr/TEMPLATE.md) 模板
 - 最近 5 篇：
-  - [ADR-043](adr/ADR-043-daily-retro-publish-path.md) — 每日复盘发布路径：验证型 Agent 仅可写 `daily-retro/`（唯一只读例外）
   - [ADR-044](adr/ADR-044-write-target-registry.md) — 写入落点白名单与路径真源：`docs/PATHS.md` ＋ fail-closed 校验
   - [ADR-045](adr/ADR-045-ubiquitous-language.md) — 术语口径表：援引 `rules/04:55`，模板＋校验器＋R-007（warn）
   - [ADR-046](adr/ADR-046-approval-vs-review.md) — 批准与评审分离：批准只能由用户本人给出，Agent 只出评审意见
   - [ADR-047](adr/ADR-047-write-entry-cutover-to-itlt095.md) — 写入口移交：唯一写入口与推送者改为 `trae@ITLT095`，原主会话降为只读复审
+  - [ADR-048](adr/ADR-048-cross-model-second-opinion.md) — 吸收 Agent Cast：跨模型第二意见（可选）、审改动输出约束与两轮上限、派活作业约定
 - 何时必须写 ADR、被否决方案怎么记：见 [adr/INDEX.md](adr/INDEX.md) 末节
 
 ## ④ 坑与实验（账簿类，只增不减）

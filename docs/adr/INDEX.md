@@ -54,6 +54,7 @@
 | [ADR-045](ADR-045-ubiquitous-language.md) | 术语口径表：援引 rules/04:55 不新增条款，模板＋校验器＋R-007（warn） | 2026-12-12 | 已采纳 |
 | [ADR-046](ADR-046-approval-vs-review.md) | 批准与评审分离：批准只能由用户本人给出，任何 Agent 只能出评审意见 | 2026-12-16 | 已采纳 |
 | [ADR-047](ADR-047-write-entry-cutover-to-itlt095.md) | 写入口移交：唯一写入口与推送者改为 `trae@ITLT095`，原主会话降为只读复审 | 2026-12-16 | 已采纳 |
+| [ADR-048](ADR-048-cross-model-second-opinion.md) | 吸收 Agent Cast：跨模型第二意见（可选）、审改动输出约束与两轮上限、派活作业约定 | 2026-12-24 | 已采纳 |
 
 ## 何时必须写 ADR
 
