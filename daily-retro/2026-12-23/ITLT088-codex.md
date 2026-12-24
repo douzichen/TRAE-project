@@ -49,4 +49,4 @@
 
 ## 发布状态
 
-- 本报告的发布走 scripts/retro_publish.sh（--machine ITLT088 --agent codex --date 2026-12-23）；无推送凭据→写「未发布」（P-095）。
+- 本报告的发布走 scripts/retro_publish.sh（--machine ITLT088 --agent codex --date 2026-12-23）；发布实测：sh scripts/retro_publish.sh --machine ITLT088 --agent codex --date 2026-12-23 → [RETRO-PUB] PASS 6dbfd28（push verified ahead=0；GCM store 告警一条但推送成功，P-095 口径：已发布）。
