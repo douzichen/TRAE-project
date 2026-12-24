@@ -17,3 +17,4 @@ scripts/rule_conflict_check.sh|规划未建：分册冲突检查脚本待建（P
 docs/handoff/PENDING-ITLT088.md|历史已删：请示文件未落库（设备侧记录）|2027-03-31
 docs/DELEGATION-ACTIVE.md|规划未建：S-005 约定的项目侧授权载体|2027-03-31
 docs/POLICY-LIST.md|规划未建：ADR-000 模板约定的政策清单|2027-03-31
+docs/zz_probe_nonexistent.md|占位符：daily-retro/2026-12-23 复盘 T7 反例路径，非真实文件|长期
