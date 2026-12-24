@@ -159,4 +159,6 @@ CLEANUP_RC=0 exists=no
 ### 发布状态
 
 - 发布命令（本次执行）：`sh scripts/retro_publish.sh --machine ITLT088 --agent doubao --date 2026-12-23`
-- 发布结果：待发布（下一条记录回填实测 rc 与输出）
+- 发布结果：已发布（首次发布提交 31a3808，rc=0）。实测输出（原样）：
+  `[RETRO-PUB] secrets_scan passed`／`[RETRO-PUB] pushing to origin main`／`C:/Users/ITLT-088/.workbuddy/binaries/PortableGit/versions/current/mingw64/bin/git-credential-manager.exe store: line 1: … No such file or directory`（GCM store 告警一行，不影响推送）／`To https://github.com/douzichen/TRAE-project.git` `cd5ff02..31a3808  main -> main`／`[RETRO-PUB] push verified: ahead of origin/main = 0`／`[RETRO-PUB] PASS daily-retro/2026-12-23/ITLT088-doubao.md 31a3808`；git status `## main...origin/main`
+- 推送前后远端快照：发布前 `git ls-remote origin refs/heads/main`＝`cd5ff0218b5c2ede1aea7f2035aee2e2d3f3e5cc`；发布后本状态行回填再发一次，最终 HEAD 以 `git ls-remote origin refs/heads/main` 为准
