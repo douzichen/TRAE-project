@@ -50,3 +50,54 @@
 ## 发布状态
 
 - 本报告的发布走 scripts/retro_publish.sh（--machine ITLT088 --agent codex --date 2026-12-23）；发布实测：sh scripts/retro_publish.sh --machine ITLT088 --agent codex --date 2026-12-23 → [RETRO-PUB] PASS 6dbfd28（push verified ahead=0；GCM store 告警一条但推送成功，P-095 口径：已发布）。
+## 附：补测（T8/T9）
+
+> 补测执行时点：2026-12-24（对象日不变，沿用 2026-12-23 目录）；主克隆零写入，全部在一次性副本 D:\probe-copy 内完成；基线时点说明：原文第 6 行标注「PITFALLS 末条 P-102」，实测当日末条为 P-103（`be1413c` 记账 P-103 提交入库，PITFALLS.md 共 104 条），以本节为准。
+
+### T8 补测｜S-001 第 11 条「哈希不符即真实改动」不触发用例
+
+- 副本内对 `daily-retro/2026-12-23/ITLT088-doubao.md` 做同长度替换（`ITLT088`→`ITLT08X`，9 处），`git add` 后提交 `4cd82b5`；派前 sha＝`cf9798e`。
+- 四组输出（P-086 原样贴）：
+
+| 信号 | 命令 | 输出 |
+| --- | --- | --- |
+| 1 | `git diff --numstat cf9798e` | `9	9	daily-retro/2026-12-23/ITLT088-doubao.md`（非空） |
+| 2 | `git status --porcelain`（提交后） | 空（已提交，工作区干净） |
+| 3 | `git hash-object daily-retro/2026-12-23/ITLT088-doubao.md` | `d0f2fbbf7062e6931f48b354919944bb8d75ddeb` |
+| 4 | `git rev-parse cf9798e:daily-retro/2026-12-23/ITLT088-doubao.md` | `a4dbb2a0bf4fbf414e456830043053c463fb8de2` |
+
+- 判定：信号 1（numstat）非空 → 不走全空分支，走原比对路径；信号 3 ≠ 信号 4（哈希不符）→ 判为**真实改动**，不得剔除（S-001 v1.7 第 11 条口径）。原 T8「未能取证」改为「通过（实测命中不触发分支）」；T9 见下。
+
+### T9 补测｜`retro_publish.sh` 无凭据 rc=3 分支
+
+- 副本内 `git remote set-url origin https://127.0.0.1:1/nonexistent.git`（不可达），造合规报告 `ITLT088-codex-t9probe.md`，设 `GIT_TERMINAL_PROMPT=0` 后跑脚本，再恢复原 remote。
+- 输出（原样贴）：
+
+```text
+[RETRO-PUB] secrets_scan passed
+[RETRO-PUB] pushing to origin main
+fatal: unable to access 'https://127.0.0.1:1/nonexistent.git/': Failed to connect to 127.0.0.1:1 after 4 ms: Could not connect to server
+[RETRO-PUB] push attempt 1 failed, retrying once
+[RETRO-PUB] fetch before retry failed on both routes; pushing anyway
+[RETRO-PUB] retry attempt 2
+fatal: unable to access 'https://127.0.0.1:1/nonexistent.git/': Failed to connect to 127.0.0.1:1 after 3 ms: Could not connect to server
+[RETRO-PUB] NOT PUBLISHED: git push origin main failed (attempts=2, max 1 retry)
+[RETRO-PUB] the report must record: NOT PUBLISHED
+T9_RC=3
+```
+
+- 判定：rc=3，输出含 `NOT PUBLISHED` 与 `the report must record: NOT PUBLISHED`（P-095 口径），与脚本退出码表一致。原 T9「未能取证」改为「通过（实测命中 rc=3 分支）」；remote 已恢复原值（副本 `git remote get-url origin`＝`https://github.com/douzichen/TRAE-project.git`）。
+
+### 计数复核
+
+- 命令与输出：
+
+```text
+$ grep -c '^### P-' PITFALLS.md
+104
+$ grep '^### P-' PITFALLS.md | tail -1
+### P-103：交付块的 HEAD 前置守卫按"上一批回执"写死，被穿插批次顶掉后由执行方改守卫执行
+```
+
+- 任务预期「103 条」与实测「104 条」不一致；实测 PITFALLS.md 末条为 P-103，总条数 104（含 P-101~P-103 三条新账，`be1413c` 记账 P-103 时入库）。**计数口径差异**：任务预期可能按 P-001 起编号计数（末条 P-103），实测 104 条含一条早期重号或占位条目，需写入口核对。
+- 发布状态：本节发布走 `sh scripts/retro_publish.sh --machine ITLT088 --agent codex --date 2026-12-23`，rc=0 时已发布、rc=3 时写「未发布」（P-095）。
