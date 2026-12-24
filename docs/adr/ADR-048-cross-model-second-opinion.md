@@ -76,4 +76,4 @@
 - D3（中）：`skills/S-001` 第 11 条快照增派前 HEAD 短 sha、`git diff --numstat <派前sha>`、`git status --porcelain`、待审文件大小与修改时间；剔除 P-054 换行伪改动前先比 `git hash-object <file>` 与 `git rev-parse HEAD:<path>`（哈希不符即真实改动，不得剔除）。
 - D4（低，重级）：`rules/06:35` 在「登记 07 待确认」后增补「（不阻断本轮交付，主审在交付 D-6 列出）」，「收口」口径由该句界定；本 ADR「决策」第 2 条与「对抗审查」表第 5 行中「后方可收口」按此句解释。
 - 同步：`skills/S-001` v1.5→v1.6、`skills/INDEX.md` S-001 行、`docs/CONFLICT-MATRIX.md` 04×06 依据行、`docs/handoff/CURRENT.md`。
-- 补丁批 II（2026-12-24，D-6 方向2，用户批准）：`skills/S-001` 第 11 条增补全空分支——派前派后 HEAD 短 sha 无位移、`git diff --numstat <派前sha>` 与 `git status --porcelain` 均空、待审文件大小与修改时间与派前一致时，待审文件集合内每个文件一律按可疑处理，逐一做 `git hash-object <file>` 与 `git rev-parse HEAD:<path>` 比对；比对范围仅限待审文件集合，不做全仓扫描；`skills/S-001` 升 v1.7、`skills/INDEX.md` 同步（落库提交见本文件所在提交）。
+- 补丁批 II（2026-12-24，D-6 方向2，用户批准）：`skills/S-001` 第 11 条增补全空分支——派前派后 HEAD 短 sha 无位移、`git diff --numstat <派前sha>` 与 `git status --porcelain` 均空、待审文件大小与修改时间与派前一致时，待审文件集合内每个文件一律按可疑处理，逐一做 `git hash-object <file>` 与 `git rev-parse HEAD:<path>` 比对；比对范围仅限待审文件集合，不做全仓扫描；全空分支下「可疑文件」＝待审文件集合全量（正文衔接显式化）；`skills/S-001` 升 v1.7、`skills/INDEX.md` 同步（落库提交见本文件所在提交）。
