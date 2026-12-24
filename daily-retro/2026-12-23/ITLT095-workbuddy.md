@@ -7,7 +7,7 @@
 - 近 24h 提交数：12（`git log --since='24 hours ago' --oneline | wc -l`）
 - 根因聚类：本次为验证型只读＋测试＋回报任务，核心结论见第三节「缺口」与第五节「未闭环项」
 - 建议机制：见第四节
-- 是否已发布：未发布（执行 `scripts/retro_publish.sh` 后的回执见第六节；若 rc=3 即未发布，不伪称已发布，P-095）
+- 是否已发布：是（`scripts/retro_publish.sh` rc=0，push verified ahead of origin/main = 0；首次发布 commit 7b2e2db，状态更正与回执补记见第六节）
 - 已加载分册：AGENTS.md、rules/00-core.md、rules/01-user-profile.md、rules/02-intake-and-dod.md、rules/04-roles-and-dispatch.md、rules/06-quality.md、rules/12-context-budget.md、rules/15-delivery-dod.md；另读 skills/S-001-subagent-dispatch.md、docs/adr/ADR-047、ADR-048、docs/MOC.md、docs/BACKLINKS.md、docs/handoff/CURRENT.md、docs/history/PROCESS-2026-11.md、PROCESS-2026-12.md、daily-retro/README.md、PITFALLS.md 末段（P-095~P-103）。规则库未改动，无全文义务（rules/15 D-1）。
 
 ---
@@ -728,7 +728,7 @@ MOC_LINK_CHECK_DONE
 3. G5 RETRO-LOG 12-18~12-23 缺口、9362f84 覆盖锚失效、ADR-023/024/026 过期、core.hooksPath 未设、R-001 告警未处置。
 4. `docs/handoff/CURRENT.md` 登记的待办：`skills/S-001` L59 版本行拆分（周日技能体检）。
 5. 人工条款（rules/06:34~35、rules/04:16、S-001 第 8~10 条）无运行态实测，标「本项未能取证」。
-6. 本报告是否成功推送至远端：见第六节发布回执；未成功即「未发布」。
+6. 本报告已成功推送至远端（首次发布 commit 7b2e2db；rc=0、ahead=0），第六节已补记原样回执与状态更正。
 
 ---
 
@@ -765,4 +765,35 @@ cf9798e706382c3017c3308e52f271f43e70b359
 cf9798e706382c3017c3308e52f271f43e70b359	refs/heads/main
 ```
 
-发布回执：本报告写入后执行 `sh scripts/retro_publish.sh --machine ITLT095 --agent workbuddy --date 2026-12-23`，原样输出随本次任务回报正文一并给出；脚本 rc=3 即本报告状态为「未发布」（P-095）。
+### 发布回执（状态更正后重发）
+
+首次发布命令：
+```sh
+cd "C:/Users/ITLT095/Desktop/WorkBuddy/spaces/2026_12_24_13-09-57/TRAE-project" && sh scripts/retro_publish.sh --machine ITLT095 --agent workbuddy --date 2026-12-23; rc=$?; echo "CAPTURED_RC=$rc"
+```
+stdout：
+```text
+[RETRO-PUB] secrets_scan passed
+[RETRO-PUB] pushing to origin main
+[RETRO-PUB] push verified: ahead of origin/main = 0
+[RETRO-PUB] PASS daily-retro/2026-12-23/ITLT095-workbuddy.md 7b2e2db
+CAPTURED_RC=0
+```
+stderr：
+```text
+To https://github.com/douzichen/TRAE-project.git
+   cf9798e..7b2e2db  main -> main
+```
+因首次发布成功，已将本报告头部「是否已发布」由「未发布」更正为「是」并附本回执，再次经同一发布脚本推送。首次发布后、状态更正前的远端快照核对：
+```sh
+cd "C:/Users/ITLT095/Desktop/WorkBuddy/spaces/2026_12_24_13-09-57/TRAE-project" && git rev-parse HEAD && GIT_TERMINAL_PROMPT=0 git ls-remote origin refs/heads/main && git rev-list --count origin/main..HEAD && echo "=== status ===" && git status --porcelain
+```
+stdout：
+```text
+7b2e2dbad12c6e24dc082680de0a8e642649ccf8
+7b2e2dbad12c6e24dc082680de0a8e642649ccf8	refs/heads/main
+0
+=== status ===
+ M daily-retro/2026-12-23/ITLT095-workbuddy.md
+```
+状态更正与回执补记作为同目录追加提交，经同一 `scripts/retro_publish.sh` 推送；其最终 sha、退出码与 ahead 核对见本次任务回报正文（避免报告内循环自指回执）。
