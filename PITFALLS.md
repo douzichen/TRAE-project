@@ -1074,3 +1074,25 @@
 - 证据：第 1 次——沙箱块守卫 `[ "$h" = "e6ecc18" ]`，设备在 0-F2 后 HEAD=0617a80（设备回执原文：「你块里写 HEAD=e6ecc18，但设备此时 HEAD=0617a80（0-F2 已在上一轮落地）……我把守卫改为 0617a80 后执行」）；第 2 次——收口块守卫 `[ "$h" = "204097e" ]`，设备已落 e30c992（设备回执原文：「你块写 HEAD=204097e，但用户在任务 4 后已说“按 A 办”，设备已落 e30c992……故本批前置 HEAD=e30c992」）。两次顺延后均四门禁 rc=0、push_rc=0、ahead=0。
 - 关联：P-081、P-095、P-088、ADR-047
 - 状态：已记入账本（防复发机制①「祖先判定」写法尚未落到交付模板／块，待下一批采用）
+
+### P-104：仓库外门禁副本缺 `.git`，md_check 与 link_check 必然失败（环境限制易被误读为规则失败）
+
+- 日期：2026-12-31（085 TRAE 只读更新任务实测；095 各机以 `git init` 快照或临时克隆绕开）
+- 现象：按提示词用 `git archive HEAD | tar -x` 解到仓库外目录后跑门禁：secrets_scan rc=0、context_budget rc=0，但 md_check rc=1（`fatal: not a git repository` → `[SYNC] skills/workflows 存在未提交改动…`）、link_check rc=2（`cannot create .git/backlinks-edges.tmp: Directory nonexistent`）。
+- 根因：md_check 与 link_check 依赖 `.git` 索引与 `.git/` 写入；`git archive` 解包不含 `.git`。提示词模板只写「用 git archive 解包」，未写明须补 `.git`。
+- 影响：照单执行会把环境限制误报为规则失败（假红），或误判门禁本身坏了；返工重跑耗时。
+- 防复发机制：① 提示词与交付模板写明「仓库外跑门禁须带 `.git`：临时克隆，或 archive 后 `git init`＋提交快照」；② 执行方遇到 `not a git repository` 类报错按环境限制处理并如实标注，不得记为规则失败。
+- 证据：085 TRAE 反馈原文（md_check rc=1、link_check rc=2 输出；改临时克隆后四项 rc=0）；095 豆包/WorkBuddy 与 085 豆包反馈（临时 `git init` 快照或克隆后四项 rc=0）。
+- 关联：rules/04「验证型 Agent 只读」、scripts/md_check.sh、scripts/link_check.sh、ADR-043
+- 状态：已记入账本（提示词模板措辞待下轮更新）
+
+### P-105：同机多副本并存＋在途改动归属不明，阻塞只读更新并诱发副本误用
+
+- 日期：2026-12-31（085 TRAE 首轮停在 pull 前；经用户裁决、只读取证与分流一轮后解决）
+- 现象：085 上 `d:\TRAE-project`（8 项在途改动：`M README.md`、6 份未发布复盘、`prompts/REQ-ALIGN-PROMPT.md`）与 `D:\TRAE-project-rulebase`（干净）并存，085 TRAE 取到前者被阻塞；095 上亦有多个旧/脏副本（095 豆包列出 4 个未使用）。
+- 根因：没有「每机唯一权威副本」登记；在途改动长期未提交且归属未标注；验证型 Agent 只读，无权自行处置。
+- 影响：更新任务多耗一轮（取证→用户裁决→分流）；存在误用旧副本或脏副本的风险。
+- 防复发机制：① 每机登记唯一权威副本路径（095 记 `C:\Users\ITLT095\TRAE-project`；085 记 `D:\TRAE-project-rulebase`），其余副本标注「旧/脏，勿用」；② 在途改动须及时由写入口分流（发布或丢弃），不得长期挂在工作区；③ 只读任务提示词要求先报「候选副本清单＋判定理由」，取干净且最新者。
+- 证据：085 TRAE 首轮反馈（8 项清单、停下未 pull）；085 豆包反馈（`D:\TRAE-project-rulebase` 干净、6 次发布成功）；085 取证反馈（8 项逐项清单）；095 豆包反馈（4 个旧/脏副本未使用）。
+- 关联：ADR-043、ADR-047、rules/04、P-103
+- 状态：已记入账本

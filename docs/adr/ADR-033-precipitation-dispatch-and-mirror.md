@@ -1,7 +1,7 @@
 # ADR-033：沉淀的分发与读取——扩既有索引补契约（乙），飞书知识库只读镜像机制化（丙）
 
 - 日期：2026-11-25
-- 状态：已接受（主会话依用户 2026-11-25 确认裁决）
+- 状态：已接受（主会话依用户 2026-11-25 确认裁决）；2026-12-31 复核：镜像台账补登事项触发条件未发生，裁定续期（见文末复核记录）
 - 关联：[rules/09](../../rules/09-precipitation.md)（读取契约落点）、[rules/03](../../rules/03-skill-sync.md)（镜像条款落点）、[rules/04](../../rules/04-roles-and-dispatch.md)（派发引用补链）、[P-045](../../PITFALLS.md)、[docs/AGENT-ADAPTER.md](../AGENT-ADAPTER.md)、[ADR-017](ADR-017-cross-project-operating-model.md)、[ADR-030](ADR-030-version-identity-and-external-drafts.md)、[ADR-031](ADR-031-tool-path-judgement.md)、[ADR-032](ADR-032-customer-data-landing.md)
 
 ## 背景
@@ -56,7 +56,7 @@
 2. 四步对本地有提交/无终端档不可执行 → 步①改"无本地提交才要求一致、有则报 ahead 数、已握手豁免"，步③增无终端静态检索降级。
 3. 步④声明义务与交接必填重复 → 并入 09 交接必填栏。
 4. 校验假绿（外部无 hook 告警级、角色列任意串过检、锚点只锚标题）→ md_check 7a 补 03/09 存在性、7b 改锚正文短语；角色列改白名单（告警级）。
-5. 镜像台账悬置且列义矛盾 → 列义增"已发布未留痕"态；rules/07 登记补登事项，到期 2026-12-31。
+5. 镜像台账悬置且列义矛盾 → 列义增"已发布未留痕"态；rules/07 登记补登事项，期限 2027-03-31（原 2026-12-31，经 2026-12-31 复核续期）。
 6. 03×14 依据不实（14 全文无 S-004 引用）→ 依据改引 AGENT-ADAPTER 快速接入链路。
 7. S-004 版本列漏更 → bump v1.4 并补来源。
 8. AGENT-ADAPTER 129/130 贴顶 → 既有挂起事项（去重后并入快速接入行），下轮增量前先处理。
@@ -68,3 +68,9 @@
 - 上级总纲：[AGENTS.md](../../AGENTS.md)
 - 落点条款：[rules/09 外部 Agent 读取沉淀的标准动作](../../rules/09-precipitation.md)、[rules/03 外部只读镜像](../../rules/03-skill-sync.md)、[rules/04 角色分工与派发](../../rules/04-roles-and-dispatch.md)
 - 参见：[ADR-017 跨项目运行模型](ADR-017-cross-project-operating-model.md)、[ADR-030 版本标识与外部草案](ADR-030-version-identity-and-external-drafts.md)、[ADR-031 工具路径判定](ADR-031-tool-path-judgement.md)、[ADR-032 客户数据入库判定](ADR-032-customer-data-landing.md)、[P-045](../../PITFALLS.md)、[docs/AGENT-ADAPTER.md](../AGENT-ADAPTER.md)
+
+## 复核记录（2026-12-31，写入口 trae@ITLT095；用户授权技术裁定）
+
+- **依据**：rules/07 待确认登记（镜像发布台账补登，把 ADR-033 前发布的 5 个飞书文件补登文件清单与源 commit）状态为「待落实」，触发条件为「下次主会话执行飞书发布时一并补登」——该触发条件尚未发生，属条件未触发而非逾期失职。
+- **裁定：续期**，期限至 2027-03-31；触发条件不变（下次主会话执行飞书发布时一并补登）。到期仍未触发则再裁决一次（关闭或续期须写明理由）。
+- **本记录不改条款含义**，仅更新期限与状态；期限同步见 rules/07。
