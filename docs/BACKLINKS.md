@@ -20,12 +20,14 @@
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
 - docs/MOC.md
+- docs/USER-BACKGROUND.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-017-cross-project-operating-model.md
 - docs/adr/ADR-023-rulebase-evolution-mechanisms.md
 - docs/adr/ADR-024-external-agent-instruction-observation.md
 - docs/adr/ADR-026-nine-item-rulings-deadline-desensitization.md
 - docs/adr/ADR-036-nightly-full-review.md
+- docs/adr/ADR-049-technical-terms-and-user-background.md
 - rules/00-core.md
 - rules/04-roles-and-dispatch.md
 - rules/05-requirement-review.md
@@ -44,6 +46,7 @@
 - docs/adr/ADR-019-startup-sync-gate.md
 - docs/adr/ADR-021-universal-hardening-eight-dispositions.md
 - docs/adr/ADR-037-promote-feature-test-coverage.md
+- docs/技术术语.md
 - rules/00-core.md
 - rules/04-roles-and-dispatch.md
 - rules/07-pending-and-handoff.md
@@ -92,6 +95,8 @@
 - docs/adr/ADR-046-approval-vs-review.md
 - docs/adr/ADR-047-write-entry-cutover-to-itlt095.md
 - docs/adr/ADR-048-cross-model-second-opinion.md
+- docs/技术术语.md
+- rules/02-intake-and-dod.md
 - rules/03-skill-sync.md
 - rules/06-quality.md
 - rules/08-alignment-and-versioning.md
@@ -172,6 +177,7 @@
 - docs/AGENT-ADAPTER.md
 - docs/CONFLICT-MATRIX.md
 - docs/MOC.md
+- docs/USER-BACKGROUND.md
 - docs/adr/ADR-003-rules-split-with-bidirectional-links.md
 - docs/adr/ADR-008-project-bootstrap-and-requirements-intake.md
 - docs/adr/ADR-023-rulebase-evolution-mechanisms.md
@@ -182,6 +188,7 @@
 - docs/adr/ADR-030-version-identity-and-external-drafts.md
 - docs/adr/ADR-032-customer-data-landing.md
 - docs/adr/ADR-040-r006-uploads-index-guard.md
+- docs/技术术语.md
 - rules/01-user-profile.md
 - rules/03-skill-sync.md
 - rules/04-roles-and-dispatch.md

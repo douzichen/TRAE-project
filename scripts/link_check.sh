@@ -67,9 +67,9 @@ trap 'rm -f .git/backlinks-edges.tmp docs/.backlinks-edges.tmp .git/linkcheck-tr
 # E-006：两次 -t 调用替代原三次。注意 --ignored 会全局过滤（--cached --ignored=空集，
 # 未忽略的未跟踪文件也会被吞）——未跟踪清单必须用裸 --others（天然含被忽略文件）。
 # 2026-12-03 两次本机踩坑留痕：64/156 与负例误判死链。
-git ls-files -t > "$tracked" 2>/dev/null || { echo "[LINK] 无法读取 git 索引"; exit 1; }
+git -c core.quotepath=false ls-files -t > "$tracked" 2>/dev/null || { echo "[LINK] 无法读取 git 索引"; exit 1; }
 t_mark "ls-files 跟踪清单"
-git ls-files -t --others > "$untracked" 2>/dev/null || : > "$untracked"
+git -c core.quotepath=false ls-files -t --others > "$untracked" 2>/dev/null || : > "$untracked"
 t_mark "ls-files 未跟踪清单"
 
 # 根级散落文档检查（rules/15 禁止根目录放临时/草稿文档；P-099、P-101）
