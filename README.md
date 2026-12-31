@@ -52,8 +52,9 @@
 ├── PITFALLS.md            # 坑账本：出坑即记账，落到防复发机制
 ├── reports/               # 三路独立审计报告目录（结构 / 可执行性 / 覆盖性）
 │
-├── prompts/               # 提问库：用户提供的提问法原文存档（规则正文在 rules/06-quality.md）
-│   └── QUESTION-BANK.md   # 十条提问法原文 + 用户修订版 + 处置对照表
+├── prompts/               # 提问法原文存档 + 可直接复制的开场提示词（规则正文在 rules/06-quality.md）
+│   ├── QUESTION-BANK.md   # 十条提问法原文 + 用户修订版 + 处置对照表
+│   └── REQ-ALIGN-PROMPT.md # 需求复述→边界确认→技术术语单列→执行 的通用提示词
 │
 ├── docs/                  # 项目文档
 │   ├── AGENT-ADAPTER.md   # 跨 Agent 适配说明（豆包/千问/DSH/WorkBuddy 等取用前必读）
